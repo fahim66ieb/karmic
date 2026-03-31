@@ -111,6 +111,7 @@ export default function MeridianAgent() {
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState("full");
   const [error, setError] = useState(null);
+  const [copied, setCopied] = useState(false);
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
 
@@ -169,10 +170,24 @@ export default function MeridianAgent() {
     }
   };
 
+  const copyChat = () => {
+    const text = messages.map(m =>
+      `${m.role === "user" ? "YOU" : `MERIDIAN (${activeMode.label})`}\n${m.content}`
+    ).join("\n\n---\n\n");
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  const downloadPDF = () => {
+    window.print();
+  };
+
   const isEmpty = messages.length === 0;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0a0c10", color: "#c0c8d8", fontFamily: "'Segoe UI', system-ui, sans-serif", display: "flex", flexDirection: "column" }}>
+    <div style={{ height: "100%", background: "#0a0c10", color: "#c0c8d8", fontFamily: "'Segoe UI', system-ui, sans-serif", display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <style>{`
         @keyframes blink { 0%,100%{opacity:0.2;transform:scale(0.7)} 50%{opacity:1;transform:scale(1)} }
         @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
@@ -181,10 +196,56 @@ export default function MeridianAgent() {
         ::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:#222630;border-radius:2px}
         textarea{outline:none;resize:none;}
         textarea::placeholder{color:#30384a;}
+
+        /* Responsive — tablet */
+        @media (max-width: 768px) {
+          .empty-grid { grid-template-columns: repeat(3, 1fr) !important; }
+          .msg-wrap { padding: 24px 16px 16px !important; }
+          .input-wrap { padding: 10px 14px 14px !important; }
+        }
+
+        /* Responsive — phone */
+        @media (max-width: 480px) {
+          .mode-selector { padding: 6px 10px !important; gap: 4px !important; overflow-x: auto !important; justify-content: flex-start !important; flex-wrap: nowrap !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+          .mode-selector::-webkit-scrollbar { display: none; }
+          .mode-selector button { flex-shrink: 0; padding: 4px 8px !important; }
+          .empty-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .empty-wrap { padding: 24px 14px !important; }
+          .msg-wrap { padding: 16px 12px 12px !important; }
+          .input-wrap { padding: 8px 10px 12px !important; }
+          .user-bubble { max-width: 88% !important; }
+          .chat-actions { flex-wrap: wrap; gap: 6px !important; }
+          .chat-actions-hint { display: none !important; }
+          .chat-actions button { font-size: 10px !important; padding: 4px 8px; min-height: 28px; }
+        }
+
+        /* Print / PDF */
+        @media print {
+          html, body { height: auto !important; overflow: visible !important; }
+          .no-print { display: none !important; }
+          body { background: #fff !important; margin: 0; }
+          .print-area {
+            background: #fff !important; color: #111 !important;
+            max-width: 100% !important; width: 100% !important;
+            padding: 24px !important; display: block !important;
+            overflow: visible !important; height: auto !important;
+          }
+          .print-area h1 { font-size: 18px !important; color: #111 !important; margin: 20px 0 8px !important; }
+          .print-area h2 { font-size: 13px !important; color: #333 !important; margin: 16px 0 6px !important; }
+          .print-area h3 { font-size: 11px !important; color: #555 !important; margin: 12px 0 4px !important; }
+          .print-area p, .print-area span { color: #333 !important; }
+          .print-area div { color: #333 !important; }
+          .print-area strong { color: #000 !important; }
+          .print-area code { background: #f4f4f4 !important; color: #333 !important; border: 1px solid #ddd !important; }
+          .user-bubble { background: #fdf8ec !important; border: 1px solid #c8a84a !important; color: #333 !important; max-width: 80% !important; }
+          .assistant-label { color: #666 !important; }
+          .meridian-icon { border-color: #c8a84a !important; color: #c8a84a !important; }
+          .print-msg { page-break-inside: avoid; margin-bottom: 20px !important; }
+        }
       `}</style>
 
       {/* Mode selector */}
-      <div style={{
+      <div className="mode-selector no-print" style={{
         display: "flex", alignItems: "center", justifyContent: "flex-end",
         padding: "8px 24px",
         borderBottom: "1px solid rgba(255,255,255,0.06)",
@@ -209,7 +270,7 @@ export default function MeridianAgent() {
       {/* Body */}
       <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
         {isEmpty ? (
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 24px", animation: "fadeUp 0.5s ease" }}>
+          <div className="empty-wrap" style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 24px", animation: "fadeUp 0.5s ease" }}>
             <div style={{ textAlign: "center", marginBottom: "48px" }}>
               <h1 style={{
                 fontFamily: "Georgia, serif", fontSize: "clamp(26px, 4vw, 40px)", fontWeight: 700,
@@ -227,7 +288,7 @@ export default function MeridianAgent() {
               </p>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "6px", width: "100%", maxWidth: "700px", marginBottom: "36px" }}>
+            <div className="empty-grid" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "6px", width: "100%", maxWidth: "700px", marginBottom: "36px" }}>
               {RESEARCH_MODES.map((m, i) => (
                 <button key={m.id} onClick={() => setMode(m.id)} style={{
                   padding: "14px 10px", cursor: "pointer", textAlign: "center",
@@ -260,12 +321,12 @@ export default function MeridianAgent() {
             </div>
           </div>
         ) : (
-          <div style={{ maxWidth: "840px", width: "100%", margin: "0 auto", padding: "32px 24px 20px" }}>
+          <div className="msg-wrap print-area" style={{ maxWidth: "840px", width: "100%", margin: "0 auto", padding: "32px 24px 20px" }}>
             {messages.map((msg, i) => (
-              <div key={i} style={{ marginBottom: "28px", animation: "fadeUp 0.3s ease" }}>
+              <div key={i} className="print-msg" style={{ marginBottom: "28px", animation: "fadeUp 0.3s ease" }}>
                 {msg.role === "user" ? (
                   <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                    <div style={{
+                    <div className="user-bubble" style={{
                       maxWidth: "72%", background: "rgba(232,200,122,0.07)",
                       border: "1px solid rgba(232,200,122,0.18)",
                       padding: "11px 15px", fontSize: "13.5px", color: "#ddd0a0", lineHeight: 1.6,
@@ -273,9 +334,9 @@ export default function MeridianAgent() {
                   </div>
                 ) : (
                   <div style={{ display: "flex", gap: "14px" }}>
-                    <div style={{ width: "26px", height: "26px", flexShrink: 0, marginTop: "1px", border: "1px solid #e8c87a", display: "flex", alignItems: "center", justifyContent: "center", color: "#e8c87a", fontSize: "11px" }}>◈</div>
+                    <div className="meridian-icon" style={{ width: "26px", height: "26px", flexShrink: 0, marginTop: "1px", border: "1px solid #e8c87a", display: "flex", alignItems: "center", justifyContent: "center", color: "#e8c87a", fontSize: "11px" }}>◈</div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontFamily: "monospace", fontSize: "9px", color: "#282e3c", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>
+                      <div className="assistant-label" style={{ fontFamily: "monospace", fontSize: "9px", color: "#282e3c", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>
                         Meridian · {activeMode.label}
                       </div>
                       <MessageContent text={msg.content} />
@@ -306,7 +367,7 @@ export default function MeridianAgent() {
       </div>
 
       {/* Input bar */}
-      <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", padding: "14px 24px 18px", background: "rgba(8,10,14,0.98)" }}>
+      <div className="input-wrap no-print" style={{ borderTop: "1px solid rgba(255,255,255,0.06)", padding: "14px 24px 18px", background: "rgba(8,10,14,0.98)" }}>
         <div style={{ maxWidth: "840px", margin: "0 auto" }}>
           <div style={{
             display: "flex", alignItems: "flex-end", gap: "10px",
@@ -346,17 +407,42 @@ export default function MeridianAgent() {
               }}
             >{loading ? "···" : "RUN"}</button>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: "6px", padding: "0 2px" }}>
-            <div style={{ fontFamily: "monospace", fontSize: "9px", color: "#1e2430" }}>SHIFT+ENTER for newline · web search enabled</div>
+          <div className="chat-actions" style={{ display: "flex", justifyContent: "space-between", marginTop: "6px", padding: "0 2px", alignItems: "center" }}>
+            <div className="chat-actions-hint" style={{ fontFamily: "monospace", fontSize: "9px", color: "#1e2430" }}>SHIFT+ENTER for newline · web search enabled</div>
             {!isEmpty && (
-              <button onClick={() => { setMessages([]); setError(null); }} style={{
-                background: "none", border: "none", cursor: "pointer",
-                fontFamily: "monospace", fontSize: "9px", color: "#303848", letterSpacing: "0.08em",
-                transition: "color 0.15s",
-              }}
-                onMouseOver={e => e.currentTarget.style.color = "#e8c87a"}
-                onMouseOut={e => e.currentTarget.style.color = "#303848"}
-              >CLEAR SESSION</button>
+              <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                <button onClick={copyChat} style={{
+                  background: copied ? "rgba(74,222,128,0.08)" : "rgba(255,255,255,0.04)",
+                  border: `1px solid ${copied ? "rgba(74,222,128,0.3)" : "rgba(255,255,255,0.1)"}`,
+                  cursor: "pointer", padding: "4px 10px",
+                  fontFamily: "monospace", fontSize: "9px",
+                  color: copied ? "#4ade80" : "#8090a8",
+                  letterSpacing: "0.08em", transition: "all 0.15s",
+                }}
+                  onMouseOver={e => { if (!copied) { e.currentTarget.style.borderColor = "rgba(232,200,122,0.4)"; e.currentTarget.style.color = "#e8c87a"; } }}
+                  onMouseOut={e => { if (!copied) { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; } }}
+                >{copied ? "✓ COPIED" : "⎘ COPY"}</button>
+                <button onClick={downloadPDF} style={{
+                  background: "rgba(255,255,255,0.04)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  cursor: "pointer", padding: "4px 10px",
+                  fontFamily: "monospace", fontSize: "9px", color: "#8090a8",
+                  letterSpacing: "0.08em", transition: "all 0.15s",
+                }}
+                  onMouseOver={e => { e.currentTarget.style.borderColor = "rgba(232,200,122,0.4)"; e.currentTarget.style.color = "#e8c87a"; }}
+                  onMouseOut={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; }}
+                >⬇ PDF</button>
+                <button onClick={() => { setMessages([]); setError(null); }} style={{
+                  background: "rgba(255,255,255,0.04)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  cursor: "pointer", padding: "4px 10px",
+                  fontFamily: "monospace", fontSize: "9px", color: "#8090a8", letterSpacing: "0.08em",
+                  transition: "all 0.15s",
+                }}
+                  onMouseOver={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.4)"; e.currentTarget.style.color = "#f87171"; }}
+                  onMouseOut={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; }}
+                >✕ CLEAR</button>
+              </div>
             )}
           </div>
         </div>
