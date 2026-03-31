@@ -111,7 +111,7 @@ export default function MeridianAgent() {
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState("full");
   const [error, setError] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [copiedIdx, setCopiedIdx] = useState(null); // null = none, -1 = full chat
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
 
@@ -170,13 +170,20 @@ export default function MeridianAgent() {
     }
   };
 
+  const copyMessage = (content, idx) => {
+    navigator.clipboard.writeText(content).then(() => {
+      setCopiedIdx(idx);
+      setTimeout(() => setCopiedIdx(null), 2000);
+    });
+  };
+
   const copyChat = () => {
     const text = messages.map(m =>
       `${m.role === "user" ? "YOU" : `MERIDIAN (${activeMode.label})`}\n${m.content}`
     ).join("\n\n---\n\n");
     navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopiedIdx(-1);
+      setTimeout(() => setCopiedIdx(null), 2000);
     });
   };
 
@@ -326,11 +333,22 @@ export default function MeridianAgent() {
               <div key={i} className="print-msg" style={{ marginBottom: "28px", animation: "fadeUp 0.3s ease" }}>
                 {msg.role === "user" ? (
                   <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                    <div className="user-bubble" style={{
-                      maxWidth: "72%", background: "rgba(232,200,122,0.07)",
-                      border: "1px solid rgba(232,200,122,0.18)",
-                      padding: "11px 15px", fontSize: "13.5px", color: "#ddd0a0", lineHeight: 1.6,
-                    }}>{msg.content}</div>
+                    <div style={{ maxWidth: "72%", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px" }}>
+                      <div className="user-bubble" style={{
+                        background: "rgba(232,200,122,0.07)",
+                        border: "1px solid rgba(232,200,122,0.18)",
+                        padding: "11px 15px", fontSize: "13.5px", color: "#ddd0a0", lineHeight: 1.6,
+                      }}>{msg.content}</div>
+                      <button className="no-print" onClick={() => copyMessage(msg.content, i)} style={{
+                        background: "none", border: "none", cursor: "pointer",
+                        fontFamily: "monospace", fontSize: "8px",
+                        color: copiedIdx === i ? "#4ade80" : "#2a3040",
+                        letterSpacing: "0.08em", padding: "2px 0", transition: "color 0.15s",
+                      }}
+                        onMouseOver={e => { if (copiedIdx !== i) e.currentTarget.style.color = "#8090a8"; }}
+                        onMouseOut={e => { if (copiedIdx !== i) e.currentTarget.style.color = "#2a3040"; }}
+                      >{copiedIdx === i ? "✓ copied" : "⎘ copy"}</button>
+                    </div>
                   </div>
                 ) : (
                   <div style={{ display: "flex", gap: "14px" }}>
@@ -340,6 +358,17 @@ export default function MeridianAgent() {
                         Meridian · {activeMode.label}
                       </div>
                       <MessageContent text={msg.content} />
+                      <div className="no-print" style={{ display: "flex", justifyContent: "flex-end", marginTop: "8px" }}>
+                        <button onClick={() => copyMessage(msg.content, i)} style={{
+                          background: "none", border: "none", cursor: "pointer",
+                          fontFamily: "monospace", fontSize: "8px",
+                          color: copiedIdx === i ? "#4ade80" : "#2a3040",
+                          letterSpacing: "0.08em", padding: "2px 0", transition: "color 0.15s",
+                        }}
+                          onMouseOver={e => { if (copiedIdx !== i) e.currentTarget.style.color = "#8090a8"; }}
+                          onMouseOut={e => { if (copiedIdx !== i) e.currentTarget.style.color = "#2a3040"; }}
+                        >{copiedIdx === i ? "✓ copied" : "⎘ copy"}</button>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -365,6 +394,45 @@ export default function MeridianAgent() {
           </div>
         )}
       </div>
+
+      {/* Global action bar — above input, below chat, right-aligned */}
+      {!isEmpty && (
+        <div className="no-print" style={{ borderTop: "1px solid rgba(255,255,255,0.04)", background: "rgba(8,10,14,0.98)", padding: "6px 24px" }}>
+          <div style={{ maxWidth: "840px", margin: "0 auto", display: "flex", justifyContent: "flex-end", gap: "6px" }}>
+            <button onClick={copyChat} style={{
+              background: copiedIdx === -1 ? "rgba(74,222,128,0.08)" : "rgba(255,255,255,0.04)",
+              border: `1px solid ${copiedIdx === -1 ? "rgba(74,222,128,0.3)" : "rgba(255,255,255,0.1)"}`,
+              cursor: "pointer", padding: "4px 10px",
+              fontFamily: "monospace", fontSize: "9px",
+              color: copiedIdx === -1 ? "#4ade80" : "#8090a8",
+              letterSpacing: "0.08em", transition: "all 0.15s",
+            }}
+              onMouseOver={e => { if (copiedIdx !== -1) { e.currentTarget.style.borderColor = "rgba(232,200,122,0.4)"; e.currentTarget.style.color = "#e8c87a"; } }}
+              onMouseOut={e => { if (copiedIdx !== -1) { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; } }}
+            >{copiedIdx === -1 ? "✓ COPIED" : "⎘ COPY ALL"}</button>
+            <button onClick={downloadPDF} style={{
+              background: "rgba(255,255,255,0.04)",
+              border: "1px solid rgba(255,255,255,0.1)",
+              cursor: "pointer", padding: "4px 10px",
+              fontFamily: "monospace", fontSize: "9px", color: "#8090a8",
+              letterSpacing: "0.08em", transition: "all 0.15s",
+            }}
+              onMouseOver={e => { e.currentTarget.style.borderColor = "rgba(232,200,122,0.4)"; e.currentTarget.style.color = "#e8c87a"; }}
+              onMouseOut={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; }}
+            >⬇ PDF</button>
+            <button onClick={() => { setMessages([]); setError(null); }} style={{
+              background: "rgba(255,255,255,0.04)",
+              border: "1px solid rgba(255,255,255,0.1)",
+              cursor: "pointer", padding: "4px 10px",
+              fontFamily: "monospace", fontSize: "9px", color: "#8090a8", letterSpacing: "0.08em",
+              transition: "all 0.15s",
+            }}
+              onMouseOver={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.4)"; e.currentTarget.style.color = "#f87171"; }}
+              onMouseOut={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; }}
+            >✕ CLEAR</button>
+          </div>
+        </div>
+      )}
 
       {/* Input bar */}
       <div className="input-wrap no-print" style={{ borderTop: "1px solid rgba(255,255,255,0.06)", padding: "14px 24px 18px", background: "rgba(8,10,14,0.98)" }}>
@@ -407,43 +475,8 @@ export default function MeridianAgent() {
               }}
             >{loading ? "···" : "RUN"}</button>
           </div>
-          <div className="chat-actions" style={{ display: "flex", justifyContent: "space-between", marginTop: "6px", padding: "0 2px", alignItems: "center" }}>
-            <div className="chat-actions-hint" style={{ fontFamily: "monospace", fontSize: "9px", color: "#1e2430" }}>SHIFT+ENTER for newline · web search enabled</div>
-            {!isEmpty && (
-              <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                <button onClick={copyChat} style={{
-                  background: copied ? "rgba(74,222,128,0.08)" : "rgba(255,255,255,0.04)",
-                  border: `1px solid ${copied ? "rgba(74,222,128,0.3)" : "rgba(255,255,255,0.1)"}`,
-                  cursor: "pointer", padding: "4px 10px",
-                  fontFamily: "monospace", fontSize: "9px",
-                  color: copied ? "#4ade80" : "#8090a8",
-                  letterSpacing: "0.08em", transition: "all 0.15s",
-                }}
-                  onMouseOver={e => { if (!copied) { e.currentTarget.style.borderColor = "rgba(232,200,122,0.4)"; e.currentTarget.style.color = "#e8c87a"; } }}
-                  onMouseOut={e => { if (!copied) { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; } }}
-                >{copied ? "✓ COPIED" : "⎘ COPY"}</button>
-                <button onClick={downloadPDF} style={{
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  cursor: "pointer", padding: "4px 10px",
-                  fontFamily: "monospace", fontSize: "9px", color: "#8090a8",
-                  letterSpacing: "0.08em", transition: "all 0.15s",
-                }}
-                  onMouseOver={e => { e.currentTarget.style.borderColor = "rgba(232,200,122,0.4)"; e.currentTarget.style.color = "#e8c87a"; }}
-                  onMouseOut={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; }}
-                >⬇ PDF</button>
-                <button onClick={() => { setMessages([]); setError(null); }} style={{
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  cursor: "pointer", padding: "4px 10px",
-                  fontFamily: "monospace", fontSize: "9px", color: "#8090a8", letterSpacing: "0.08em",
-                  transition: "all 0.15s",
-                }}
-                  onMouseOver={e => { e.currentTarget.style.borderColor = "rgba(248,113,113,0.4)"; e.currentTarget.style.color = "#f87171"; }}
-                  onMouseOut={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; }}
-                >✕ CLEAR</button>
-              </div>
-            )}
+          <div className="chat-actions-hint" style={{ marginTop: "6px", padding: "0 2px", fontFamily: "monospace", fontSize: "9px", color: "#1e2430" }}>
+            SHIFT+ENTER for newline · web search enabled
           </div>
         </div>
       </div>
