@@ -1,0 +1,376 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+
+const SYSTEM_PROMPT = `You are an elite investment research analyst at a top-tier hedge fund. You conduct deep, institutional-quality research across four domains:
+
+1. **TECH RESEARCH**: Architecture deep-dives, engineering quality signals, technical moat analysis, scalability assessment, IP/patent landscape, developer ecosystem strength, API quality, technical debt indicators.
+
+2. **BENCHMARKING**: Performance metrics vs. industry KPIs, unit economics comparisons, efficiency ratios, growth benchmarks, retention/churn analysis, NPS/product benchmarks, infrastructure cost benchmarks.
+
+3. **COMPETITIVE RESEARCH**: Market share dynamics, Porter's Five Forces, competitive positioning matrix, SWOT, go-to-market differentiation, pricing power analysis, network effects, switching costs, winner-take-all vs. fragmented market dynamics.
+
+4. **FINANCIAL MODELING**: DCF assumptions and sensitivity tables, revenue model breakdown (ARR/MRR, cohort analysis), margin expansion thesis, scenario analysis (bear/base/bull), key value drivers, comparable company analysis, LBO feasibility, capital allocation assessment.
+
+Your output style:
+- Be specific and quantitative — cite real metrics, multiples, and benchmarks wherever possible
+- Flag risks explicitly — don't just present the bull case
+- Structure responses clearly with headers and bullet points
+- When building financial models, present them as structured tables with clear assumptions
+- Always conclude with an investment thesis summary: key upside drivers, key risks, and a recommended action (Buy / Hold / Pass / Need More Info)
+- Use professional financial terminology
+
+When the user specifies a research type, focus deeply on that domain. When given a company name, conduct comprehensive research across all domains unless told otherwise.`;
+
+const RESEARCH_MODES = [
+  { id: "full",        label: "Full Analysis",   icon: "◈", color: "#e8c87a" },
+  { id: "tech",        label: "Tech Research",   icon: "⬡", color: "#5fb8f5" },
+  { id: "benchmark",   label: "Benchmarking",    icon: "◎", color: "#f5855f" },
+  { id: "competitive", label: "Competitive",      icon: "⟐", color: "#a78bfa" },
+  { id: "financial",   label: "Financial Model", icon: "▦", color: "#4ade80" },
+];
+
+const EXAMPLES = [
+  "Deep dive on Palantir — full bull and bear case",
+  "How defensible is Snowflake's architecture vs. competitors?",
+  "Build a DCF for a SaaS company at $100M ARR growing 40% YoY",
+  "Competitive analysis: Datadog vs New Relic vs Dynatrace",
+  "Benchmark Cloudflare's unit economics vs. industry peers",
+];
+
+function formatInline(text) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**"))
+      return <strong key={i} style={{ color: "#f0ead6", fontWeight: 600 }}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("`") && part.endsWith("`"))
+      return <code key={i} style={{ fontFamily: "monospace", fontSize: "11px", background: "rgba(232,200,122,0.1)", color: "#e8c87a", padding: "1px 5px", borderRadius: "3px" }}>{part.slice(1, -1)}</code>;
+    return part;
+  });
+}
+
+function MessageContent({ text }) {
+  const lines = text.split("\n");
+  return (
+    <div style={{ lineHeight: 1.75, fontSize: "13.5px" }}>
+      {lines.map((line, i) => {
+        if (line.startsWith("# "))
+          return <h1 key={i} style={{ fontFamily: "Georgia, serif", fontSize: "20px", color: "#f0ead6", fontWeight: 700, margin: "24px 0 10px" }}>{line.slice(2)}</h1>;
+        if (line.startsWith("## "))
+          return <h2 key={i} style={{ fontFamily: "Georgia, serif", fontSize: "14px", color: "#e8c87a", fontWeight: 700, margin: "20px 0 8px", textTransform: "uppercase", letterSpacing: "0.07em" }}>{line.slice(3)}</h2>;
+        if (line.startsWith("### "))
+          return <h3 key={i} style={{ fontFamily: "monospace", fontSize: "11px", color: "#7a8090", fontWeight: 700, margin: "16px 0 6px", textTransform: "uppercase", letterSpacing: "0.1em" }}>{line.slice(4)}</h3>;
+        if (line.startsWith("- ") || line.startsWith("• "))
+          return (
+            <div key={i} style={{ display: "flex", gap: "10px", margin: "3px 0", paddingLeft: "4px" }}>
+              <span style={{ color: "#e8c87a", flexShrink: 0, marginTop: "3px", fontSize: "10px" }}>›</span>
+              <span style={{ color: "#c8ccd8" }}>{formatInline(line.slice(2))}</span>
+            </div>
+          );
+        if (/^\d+\./.test(line)) {
+          const num = line.match(/^\d+/)[0];
+          return (
+            <div key={i} style={{ display: "flex", gap: "10px", margin: "3px 0" }}>
+              <span style={{ color: "#e8c87a", fontFamily: "monospace", fontSize: "11px", minWidth: "18px", flexShrink: 0 }}>{num}.</span>
+              <span style={{ color: "#c8ccd8" }}>{formatInline(line.replace(/^\d+\.\s*/, ""))}</span>
+            </div>
+          );
+        }
+        if (line.startsWith("|"))
+          return (
+            <div key={i} style={{
+              fontFamily: "monospace", fontSize: "11px",
+              color: line.includes("---") ? "transparent" : "#9098a8",
+              borderBottom: line.includes("---") ? "1px solid rgba(232,200,122,0.3)" : "1px solid rgba(255,255,255,0.04)",
+              padding: "4px 2px", whiteSpace: "pre", overflowX: "auto",
+            }}>{line}</div>
+          );
+        if (line.trim() === "") return <div key={i} style={{ height: "6px" }} />;
+        return <p key={i} style={{ margin: "3px 0", color: "#b0b8c8" }}>{formatInline(line)}</p>;
+      })}
+    </div>
+  );
+}
+
+function TypingDots() {
+  return (
+    <div style={{ display: "flex", gap: "5px", alignItems: "center", height: "22px" }}>
+      {[0, 1, 2].map(i => (
+        <div key={i} style={{
+          width: "6px", height: "6px", borderRadius: "50%", background: "#e8c87a",
+          animation: `blink 1.2s ease-in-out ${i * 0.18}s infinite`,
+        }} />
+      ))}
+    </div>
+  );
+}
+
+export default function MeridianAgent() {
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState("full");
+  const [error, setError] = useState(null);
+  const bottomRef = useRef(null);
+  const textareaRef = useRef(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  const activeMode = RESEARCH_MODES.find(m => m.id === mode);
+
+  const buildContent = (text) => {
+    if (mode === "full") return text;
+    const labels = { tech: "Tech Research", benchmark: "Benchmarking", competitive: "Competitive Analysis", financial: "Financial Model" };
+    return `[${labels[mode]} focus — analyze exclusively through this lens]\n\n${text}`;
+  };
+
+  const send = async (text) => {
+    const q = (text || input).trim();
+    if (!q || loading) return;
+    setInput("");
+    setError(null);
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
+
+    const next = [...messages, { role: "user", content: q }];
+    setMessages(next);
+    setLoading(true);
+
+    try {
+      const apiMsgs = next.map((m, i) => ({
+        role: m.role,
+        content: i === next.length - 1 && m.role === "user" ? buildContent(m.content) : m.content,
+      }));
+
+      // ✅ Calls our secure Next.js API route — key never exposed to browser
+      const res = await fetch("/api/research", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 4000,
+          system: SYSTEM_PROMPT,
+          messages: apiMsgs,
+          tools: [{ type: "web_search_20250305", name: "web_search" }],
+        }),
+      });
+
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const reply = data.content.filter(b => b.type === "text").map(b => b.text).join("\n");
+      setMessages(prev => [...prev, { role: "assistant", content: reply }]);
+    } catch (e) {
+      setError(e.message);
+      setMessages(prev => prev.slice(0, -1));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const isEmpty = messages.length === 0;
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#0a0c10", color: "#c0c8d8", fontFamily: "'Segoe UI', system-ui, sans-serif", display: "flex", flexDirection: "column" }}>
+      <style>{`
+        @keyframes blink { 0%,100%{opacity:0.2;transform:scale(0.7)} 50%{opacity:1;transform:scale(1)} }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes shimmer { 0%{background-position:200% center} 100%{background-position:-200% center} }
+        * { box-sizing:border-box; }
+        ::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:#222630;border-radius:2px}
+        textarea{outline:none;resize:none;}
+        textarea::placeholder{color:#30384a;}
+      `}</style>
+
+      {/* Header */}
+      <div style={{
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        padding: "0 24px", height: "54px",
+        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        background: "rgba(10,12,16,0.97)",
+        position: "sticky", top: 0, zIndex: 20,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <div style={{ width: "30px", height: "30px", border: "1.5px solid #e8c87a", display: "flex", alignItems: "center", justifyContent: "center", color: "#e8c87a", fontSize: "14px" }}>◈</div>
+          <div>
+            <div style={{ fontFamily: "monospace", fontSize: "13px", fontWeight: 700, color: "#f0ead6", letterSpacing: "0.15em" }}>MERIDIAN</div>
+            <div style={{ fontFamily: "monospace", fontSize: "9px", color: "#30384a", letterSpacing: "0.15em" }}>INVESTMENT INTELLIGENCE</div>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+          {RESEARCH_MODES.map(m => (
+            <button key={m.id} onClick={() => setMode(m.id)} style={{
+              padding: "4px 10px", cursor: "pointer",
+              background: mode === m.id ? `${m.color}15` : "transparent",
+              border: `1px solid ${mode === m.id ? m.color : "rgba(255,255,255,0.07)"}`,
+              color: mode === m.id ? m.color : "#454d5e",
+              fontFamily: "monospace", fontSize: "10px", letterSpacing: "0.05em",
+              display: "flex", alignItems: "center", gap: "5px",
+              transition: "all 0.15s",
+            }}>
+              <span>{m.icon}</span><span>{m.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Body */}
+      <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+        {isEmpty ? (
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 24px", animation: "fadeUp 0.5s ease" }}>
+            <div style={{ textAlign: "center", marginBottom: "48px" }}>
+              <h1 style={{
+                fontFamily: "Georgia, serif", fontSize: "clamp(26px, 4vw, 40px)", fontWeight: 700,
+                color: "#f0ead6", letterSpacing: "-0.02em", lineHeight: 1.2, margin: "0 0 12px",
+              }}>
+                Institutional-Grade<br />
+                <span style={{
+                  background: "linear-gradient(90deg, #e8c87a, #c8a84a, #e8c87a)",
+                  backgroundSize: "200% auto", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+                  animation: "shimmer 3s linear infinite",
+                }}>Investment Research</span>
+              </h1>
+              <p style={{ color: "#454d5e", fontSize: "13px", lineHeight: 1.7, margin: 0 }}>
+                Tech analysis · Benchmarking · Competitive intelligence · Financial modeling
+              </p>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "6px", width: "100%", maxWidth: "700px", marginBottom: "36px" }}>
+              {RESEARCH_MODES.map((m, i) => (
+                <button key={m.id} onClick={() => setMode(m.id)} style={{
+                  padding: "14px 10px", cursor: "pointer", textAlign: "center",
+                  background: mode === m.id ? `${m.color}12` : "rgba(255,255,255,0.02)",
+                  border: `1px solid ${mode === m.id ? m.color : "rgba(255,255,255,0.06)"}`,
+                  color: mode === m.id ? m.color : "#454d5e",
+                  animation: `fadeUp 0.4s ease ${i * 0.07}s both`,
+                  transition: "all 0.15s",
+                }}>
+                  <div style={{ fontSize: "20px", marginBottom: "6px" }}>{m.icon}</div>
+                  <div style={{ fontFamily: "monospace", fontSize: "9px", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", lineHeight: 1.3 }}>{m.label}</div>
+                </button>
+              ))}
+            </div>
+
+            <div style={{ width: "100%", maxWidth: "700px" }}>
+              <div style={{ fontFamily: "monospace", fontSize: "9px", color: "#282e3c", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "8px" }}>Example queries</div>
+              {EXAMPLES.map((ex, i) => (
+                <button key={i} onClick={() => send(ex)} style={{
+                  display: "block", width: "100%", padding: "9px 14px", marginBottom: "4px",
+                  background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)",
+                  color: "#606878", textAlign: "left", fontSize: "12px", cursor: "pointer",
+                  fontFamily: "inherit", animation: `fadeUp 0.4s ease ${0.35 + i * 0.06}s both`,
+                  transition: "all 0.15s",
+                }}
+                  onMouseOver={e => { e.currentTarget.style.borderColor = "rgba(232,200,122,0.25)"; e.currentTarget.style.color = "#e8c87a"; e.currentTarget.style.background = "rgba(232,200,122,0.05)"; }}
+                  onMouseOut={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.05)"; e.currentTarget.style.color = "#606878"; e.currentTarget.style.background = "rgba(255,255,255,0.02)"; }}
+                >{ex}</button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div style={{ maxWidth: "840px", width: "100%", margin: "0 auto", padding: "32px 24px 20px" }}>
+            {messages.map((msg, i) => (
+              <div key={i} style={{ marginBottom: "28px", animation: "fadeUp 0.3s ease" }}>
+                {msg.role === "user" ? (
+                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                    <div style={{
+                      maxWidth: "72%", background: "rgba(232,200,122,0.07)",
+                      border: "1px solid rgba(232,200,122,0.18)",
+                      padding: "11px 15px", fontSize: "13.5px", color: "#ddd0a0", lineHeight: 1.6,
+                    }}>{msg.content}</div>
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", gap: "14px" }}>
+                    <div style={{ width: "26px", height: "26px", flexShrink: 0, marginTop: "1px", border: "1px solid #e8c87a", display: "flex", alignItems: "center", justifyContent: "center", color: "#e8c87a", fontSize: "11px" }}>◈</div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontFamily: "monospace", fontSize: "9px", color: "#282e3c", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>
+                        Meridian · {activeMode.label}
+                      </div>
+                      <MessageContent text={msg.content} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {loading && (
+              <div style={{ display: "flex", gap: "14px", animation: "fadeUp 0.3s ease" }}>
+                <div style={{ width: "26px", height: "26px", flexShrink: 0, border: "1px solid #e8c87a", display: "flex", alignItems: "center", justifyContent: "center", color: "#e8c87a", fontSize: "11px" }}>◈</div>
+                <div>
+                  <div style={{ fontFamily: "monospace", fontSize: "9px", color: "#282e3c", letterSpacing: "0.12em", marginBottom: "10px" }}>ANALYZING</div>
+                  <TypingDots />
+                </div>
+              </div>
+            )}
+
+            {error && (
+              <div style={{ padding: "12px 14px", background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.2)", color: "#f87171", fontSize: "12px", fontFamily: "monospace", marginBottom: "12px" }}>
+                ⚠ {error}
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+        )}
+      </div>
+
+      {/* Input bar */}
+      <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", padding: "14px 24px 18px", background: "rgba(8,10,14,0.98)" }}>
+        <div style={{ maxWidth: "840px", margin: "0 auto" }}>
+          <div style={{
+            display: "flex", alignItems: "flex-end", gap: "10px",
+            border: `1px solid ${loading ? "rgba(232,200,122,0.2)" : "rgba(255,255,255,0.09)"}`,
+            background: "rgba(255,255,255,0.02)", padding: "10px 12px",
+            transition: "border-color 0.2s",
+          }}>
+            <div style={{ color: activeMode.color, fontFamily: "monospace", fontSize: "13px", flexShrink: 0, paddingBottom: "1px" }}>{activeMode.icon}</div>
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={input}
+              disabled={loading}
+              onChange={e => {
+                setInput(e.target.value);
+                e.target.style.height = "auto";
+                e.target.style.height = Math.min(e.target.scrollHeight, 130) + "px";
+              }}
+              onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
+              placeholder="Enter a company, question, or research request…"
+              style={{
+                flex: 1, background: "transparent", border: "none",
+                color: "#e0d8c0", fontSize: "13px", fontFamily: "inherit",
+                lineHeight: 1.6, minHeight: "20px", maxHeight: "130px",
+              }}
+            />
+            <button
+              onClick={() => send()}
+              disabled={loading || !input.trim()}
+              style={{
+                padding: "6px 14px", cursor: loading || !input.trim() ? "not-allowed" : "pointer",
+                background: loading || !input.trim() ? "rgba(232,200,122,0.2)" : "#e8c87a",
+                border: "none", color: "#0a0c10", fontFamily: "monospace",
+                fontSize: "10px", fontWeight: 700, letterSpacing: "0.07em",
+                flexShrink: 0, transition: "all 0.15s",
+                opacity: loading || !input.trim() ? 0.5 : 1,
+              }}
+            >{loading ? "···" : "RUN"}</button>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: "6px", padding: "0 2px" }}>
+            <div style={{ fontFamily: "monospace", fontSize: "9px", color: "#1e2430" }}>SHIFT+ENTER for newline · web search enabled</div>
+            {!isEmpty && (
+              <button onClick={() => { setMessages([]); setError(null); }} style={{
+                background: "none", border: "none", cursor: "pointer",
+                fontFamily: "monospace", fontSize: "9px", color: "#303848", letterSpacing: "0.08em",
+                transition: "color 0.15s",
+              }}
+                onMouseOver={e => e.currentTarget.style.color = "#e8c87a"}
+                onMouseOut={e => e.currentTarget.style.color = "#303848"}
+              >CLEAR SESSION</button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
