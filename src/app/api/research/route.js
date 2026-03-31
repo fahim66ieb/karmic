@@ -1,4 +1,4 @@
-export const runtime = "edge"; // fast cold starts on Vercel
+
 
 export async function POST(request) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
