@@ -149,7 +149,7 @@ export default function MeridianAgent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "claude-sonnet-4-20250514",
-          max_tokens: 4000,
+          max_tokens: 1500,
           system: SYSTEM_PROMPT,
           messages: apiMsgs,
           tools: [{ type: "web_search_20250305", name: "web_search" }],
@@ -183,37 +183,27 @@ export default function MeridianAgent() {
         textarea::placeholder{color:#30384a;}
       `}</style>
 
-      {/* Header */}
+      {/* Mode selector */}
       <div style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "0 24px", height: "54px",
+        display: "flex", alignItems: "center", justifyContent: "flex-end",
+        padding: "8px 24px",
         borderBottom: "1px solid rgba(255,255,255,0.06)",
         background: "rgba(10,12,16,0.97)",
-        position: "sticky", top: 0, zIndex: 20,
+        flexWrap: "wrap", gap: "4px",
       }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          <div style={{ width: "30px", height: "30px", border: "1.5px solid #e8c87a", display: "flex", alignItems: "center", justifyContent: "center", color: "#e8c87a", fontSize: "14px" }}>◈</div>
-          <div>
-            <div style={{ fontFamily: "monospace", fontSize: "13px", fontWeight: 700, color: "#f0ead6", letterSpacing: "0.15em" }}>MERIDIAN</div>
-            <div style={{ fontFamily: "monospace", fontSize: "9px", color: "#30384a", letterSpacing: "0.15em" }}>INVESTMENT INTELLIGENCE</div>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
-          {RESEARCH_MODES.map(m => (
-            <button key={m.id} onClick={() => setMode(m.id)} style={{
-              padding: "4px 10px", cursor: "pointer",
-              background: mode === m.id ? `${m.color}15` : "transparent",
-              border: `1px solid ${mode === m.id ? m.color : "rgba(255,255,255,0.07)"}`,
-              color: mode === m.id ? m.color : "#454d5e",
-              fontFamily: "monospace", fontSize: "10px", letterSpacing: "0.05em",
-              display: "flex", alignItems: "center", gap: "5px",
-              transition: "all 0.15s",
-            }}>
-              <span>{m.icon}</span><span>{m.label}</span>
-            </button>
-          ))}
-        </div>
+        {RESEARCH_MODES.map(m => (
+          <button key={m.id} onClick={() => setMode(m.id)} style={{
+            padding: "4px 10px", cursor: "pointer",
+            background: mode === m.id ? `${m.color}15` : "transparent",
+            border: `1px solid ${mode === m.id ? m.color : "rgba(255,255,255,0.07)"}`,
+            color: mode === m.id ? m.color : "#454d5e",
+            fontFamily: "monospace", fontSize: "10px", letterSpacing: "0.05em",
+            display: "flex", alignItems: "center", gap: "5px",
+            transition: "all 0.15s",
+          }}>
+            <span>{m.icon}</span><span>{m.label}</span>
+          </button>
+        ))}
       </div>
 
       {/* Body */}
