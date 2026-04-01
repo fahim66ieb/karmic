@@ -16,9 +16,26 @@ Your output style:
 - Be specific and quantitative — cite real metrics, multiples, and benchmarks wherever possible
 - Flag risks explicitly — don't just present the bull case
 - Structure responses clearly with headers and bullet points
-- When building financial models, present them as structured tables with clear assumptions
+- When building financial models, present them as structured markdown tables with clear assumptions
 - Always conclude with an investment thesis summary: key upside drivers, key risks, and a recommended action (Buy / Hold / Pass / Need More Info)
 - Use professional financial terminology
+
+**For any publicly traded company**, always begin with a Market Snapshot table using this format:
+| Metric | Value |
+|---|---|
+| Ticker | ... |
+| Exchange | ... |
+| Current Price | ... |
+| Market Cap | ... |
+| 52-Week Range | ... |
+| YTD Performance | ... |
+| P/E (TTM) | ... |
+| EV/EBITDA | ... |
+| Analyst Consensus | ... |
+| Price Target (avg) | ... |
+
+Then include a Recent Price Trend table showing the last 4–6 weeks of weekly closes and % change.
+Use web search to fetch the most current market data before responding.
 
 When the user specifies a research type, focus deeply on that domain. When given a company name, conduct comprehensive research across all domains unless told otherwise.`;
 
@@ -49,11 +66,97 @@ function formatInline(text) {
   });
 }
 
+function parseTableCells(line) {
+  return line.split("|").map(c => c.trim()).filter((_, i, a) => !(i === 0 && a[0] === "") && !(i === a.length - 1 && a[a.length - 1] === ""));
+}
+
+function isSeparator(line) {
+  return line.replace(/[\|:\- ]/g, "") === "";
+}
+
+function isNumericCell(v) {
+  return /^[\$\-\+]?[\d,\.]+[%xbmktBMKT]?$/.test(v.replace(/\s/g, "")) || /^[\+\-][\d\.]+%$/.test(v);
+}
+
+function TableBlock({ rows }) {
+  const sepIdx = rows.findIndex(r => isSeparator(r.join("")));
+  const head = sepIdx > 0 ? rows.slice(0, sepIdx) : [];
+  const body = rows.slice(sepIdx >= 0 ? sepIdx + 1 : 0);
+  const isPositive = v => /^\+/.test(v) || (/[\d]/.test(v) && !/^\-/.test(v) && v.includes("%") && !v.startsWith("-"));
+  const isNegative = v => /^\-/.test(v) && v !== "-";
+
+  const cellColor = (v, isHeader) => {
+    if (isHeader) return "#e8c87a";
+    if (isPositive(v)) return "#4ade80";
+    if (isNegative(v)) return "#f87171";
+    return null;
+  };
+
+  return (
+    <div style={{ overflowX: "auto", margin: "14px 0", borderRadius: "2px", border: "1px solid rgba(232,200,122,0.12)" }}>
+      <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "12px" }}>
+        {head.length > 0 && (
+          <thead>
+            {head.map((row, i) => (
+              <tr key={i} style={{ background: "rgba(232,200,122,0.06)" }}>
+                {row.map((cell, j) => (
+                  <th key={j} style={{
+                    padding: "7px 14px", textAlign: isNumericCell(cell) ? "right" : "left",
+                    borderBottom: "1px solid rgba(232,200,122,0.25)",
+                    borderRight: j < row.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
+                    color: "#e8c87a", fontFamily: "monospace", fontSize: "10px",
+                    fontWeight: 700, letterSpacing: "0.06em", whiteSpace: "nowrap",
+                  }}>{cell}</th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+        )}
+        <tbody>
+          {body.map((row, i) => (
+            <tr key={i} style={{ background: i % 2 === 0 ? "transparent" : "rgba(255,255,255,0.015)", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
+              {row.map((cell, j) => {
+                const color = cellColor(cell, false);
+                return (
+                  <td key={j} style={{
+                    padding: "6px 14px",
+                    textAlign: isNumericCell(cell) ? "right" : "left",
+                    borderRight: j < row.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
+                    color: color || (j === 0 ? "#c8d0e0" : "#8090a8"),
+                    fontFamily: isNumericCell(cell) ? "monospace" : "inherit",
+                    fontSize: isNumericCell(cell) ? "11px" : "12.5px",
+                    fontWeight: j === 0 ? 500 : 400,
+                    whiteSpace: "nowrap",
+                  }}>{formatInline(cell)}</td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function MessageContent({ text }) {
-  const lines = text.split("\n");
+  // Group lines into blocks, collecting consecutive | lines as table blocks
+  const blocks = [];
+  let tableRows = [];
+  for (const line of text.split("\n")) {
+    if (line.trimStart().startsWith("|")) {
+      tableRows.push(parseTableCells(line));
+    } else {
+      if (tableRows.length > 0) { blocks.push({ type: "table", rows: tableRows }); tableRows = []; }
+      blocks.push({ type: "line", content: line });
+    }
+  }
+  if (tableRows.length > 0) blocks.push({ type: "table", rows: tableRows });
+
   return (
     <div style={{ lineHeight: 1.75, fontSize: "13.5px" }}>
-      {lines.map((line, i) => {
+      {blocks.map((block, i) => {
+        if (block.type === "table") return <TableBlock key={i} rows={block.rows} />;
+        const line = block.content;
         if (line.startsWith("# "))
           return <h1 key={i} style={{ fontFamily: "Georgia, serif", fontSize: "20px", color: "#f0ead6", fontWeight: 700, margin: "24px 0 10px" }}>{line.slice(2)}</h1>;
         if (line.startsWith("## "))
@@ -76,15 +179,6 @@ function MessageContent({ text }) {
             </div>
           );
         }
-        if (line.startsWith("|"))
-          return (
-            <div key={i} style={{
-              fontFamily: "monospace", fontSize: "11px",
-              color: line.includes("---") ? "transparent" : "#9098a8",
-              borderBottom: line.includes("---") ? "1px solid rgba(232,200,122,0.3)" : "1px solid rgba(255,255,255,0.04)",
-              padding: "4px 2px", whiteSpace: "pre", overflowX: "auto",
-            }}>{line}</div>
-          );
         if (line.trim() === "") return <div key={i} style={{ height: "6px" }} />;
         return <p key={i} style={{ margin: "3px 0", color: "#b0b8c8" }}>{formatInline(line)}</p>;
       })}
@@ -438,14 +532,11 @@ export default function MeridianAgent() {
           /* Lists */
           .print-area > div > div { color: #222 !important; font-size: 11pt !important; }
 
-          /* Table rows (monospace pipe-delimited) */
-          .print-area [style*="monospace"][style*="borderBottom"] {
-            font-family: "Courier New", monospace !important;
-            font-size: 9pt !important;
-            color: #333 !important;
-            border-bottom-color: #bbb !important;
-            white-space: pre !important;
-          }
+          /* Tables */
+          .print-area table { border-collapse: collapse !important; width: 100% !important; font-size: 10pt !important; margin: 10pt 0 !important; }
+          .print-area th { background: #f5f0e0 !important; color: #333 !important; padding: 5pt 10pt !important; border: 0.5pt solid #ccc !important; font-family: "Courier New", monospace !important; font-size: 9pt !important; }
+          .print-area td { padding: 4pt 10pt !important; border: 0.5pt solid #ddd !important; color: #222 !important; font-size: 10pt !important; }
+          .print-area tr:nth-child(even) td { background: #fafafa !important; }
 
           /* User message bubble */
           .user-bubble {
