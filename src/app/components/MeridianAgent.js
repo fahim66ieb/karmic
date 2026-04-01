@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 
 const SYSTEM_PROMPT = `You are an elite investment research analyst at a top-tier hedge fund. You conduct deep, institutional-quality research across four domains:
 
@@ -105,21 +105,86 @@ function TypingDots() {
   );
 }
 
+function formatSessionDate(ts) {
+  const diff = Date.now() - ts;
+  const day = 86400000;
+  if (diff < day) return "Today";
+  if (diff < 2 * day) return "Yesterday";
+  return new Date(ts).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
 export default function MeridianAgent() {
-  const [messages, setMessages] = useState([]);
+  const [sessions, setSessions] = useState([]);
+  const [activeSessionId, setActiveSessionId] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState("full");
   const [error, setError] = useState(null);
-  const [copiedIdx, setCopiedIdx] = useState(null); // null = none, -1 = full chat
+  const [copiedIdx, setCopiedIdx] = useState(null);
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
+
+  // Load sessions from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("meridian_sessions");
+      if (raw) {
+        const data = JSON.parse(raw);
+        setSessions(data.sessions || []);
+        setActiveSessionId(data.activeSessionId || null);
+        const active = (data.sessions || []).find(s => s.id === data.activeSessionId);
+        if (active?.mode) setMode(active.mode);
+      }
+    } catch {}
+    if (window.innerWidth <= 768) setSidebarOpen(false);
+  }, []);
+
+  // Persist sessions to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem("meridian_sessions", JSON.stringify({ sessions, activeSessionId }));
+    } catch {}
+  }, [sessions, activeSessionId]);
+
+  const messages = useMemo(() =>
+    sessions.find(s => s.id === activeSessionId)?.messages || [],
+    [sessions, activeSessionId]
+  );
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
   const activeMode = RESEARCH_MODES.find(m => m.id === mode);
+
+  const newChat = () => {
+    setActiveSessionId(null);
+    setInput("");
+    setError(null);
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
+  };
+
+  const selectSession = (id) => {
+    const s = sessions.find(s => s.id === id);
+    if (s?.mode) setMode(s.mode);
+    setActiveSessionId(id);
+    setError(null);
+  };
+
+  const deleteSession = (e, id) => {
+    e.stopPropagation();
+    setSessions(prev => prev.filter(s => s.id !== id));
+    if (activeSessionId === id) {
+      const remaining = sessions.filter(s => s.id !== id);
+      if (remaining.length > 0) {
+        setActiveSessionId(remaining[0].id);
+        if (remaining[0].mode) setMode(remaining[0].mode);
+      } else {
+        setActiveSessionId(null);
+      }
+    }
+  };
 
   const buildContent = (text) => {
     if (mode === "full") return text;
@@ -134,17 +199,35 @@ export default function MeridianAgent() {
     setError(null);
     if (textareaRef.current) textareaRef.current.style.height = "auto";
 
-    const next = [...messages, { role: "user", content: q }];
-    setMessages(next);
-    setLoading(true);
+    // Snapshot current messages; create session if needed
+    let sessionId = activeSessionId;
+    const currentMessages = messages;
+    const next = [...currentMessages, { role: "user", content: q }];
 
+    if (!sessionId) {
+      sessionId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+      setSessions(prev => [{
+        id: sessionId,
+        title: q.length > 40 ? q.slice(0, 40) + "…" : q,
+        mode,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        messages: next,
+      }, ...prev]);
+      setActiveSessionId(sessionId);
+    } else {
+      setSessions(prev => prev.map(s =>
+        s.id === sessionId ? { ...s, messages: next, updatedAt: Date.now() } : s
+      ));
+    }
+
+    setLoading(true);
     try {
       const apiMsgs = next.map((m, i) => ({
         role: m.role,
         content: i === next.length - 1 && m.role === "user" ? buildContent(m.content) : m.content,
       }));
 
-      // ✅ Calls our secure Next.js API route — key never exposed to browser
       const res = await fetch("/api/research", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -161,10 +244,16 @@ export default function MeridianAgent() {
       if (data.error) throw new Error(data.error.message);
 
       const reply = data.content.filter(b => b.type === "text").map(b => b.text).join("\n");
-      setMessages(prev => [...prev, { role: "assistant", content: reply }]);
+      setSessions(prev => prev.map(s =>
+        s.id === sessionId
+          ? { ...s, messages: [...next, { role: "assistant", content: reply }], updatedAt: Date.now() }
+          : s
+      ));
     } catch (e) {
       setError(e.message);
-      setMessages(prev => prev.slice(0, -1));
+      setSessions(prev => prev.map(s =>
+        s.id === sessionId ? { ...s, messages: currentMessages } : s
+      ));
     } finally {
       setLoading(false);
     }
@@ -187,14 +276,12 @@ export default function MeridianAgent() {
     });
   };
 
-  const downloadPDF = () => {
-    window.print();
-  };
+  const downloadPDF = () => { window.print(); };
 
   const isEmpty = messages.length === 0;
 
   return (
-    <div className="chat-root" style={{ height: "100%", background: "#0a0c10", color: "#c0c8d8", fontFamily: "'Segoe UI', system-ui, sans-serif", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+    <div className="chat-root" style={{ height: "100%", background: "#0a0c10", color: "#c0c8d8", fontFamily: "'Segoe UI', system-ui, sans-serif", display: "flex", flexDirection: "row", overflow: "hidden" }}>
       <style>{`
         @keyframes blink { 0%,100%{opacity:0.2;transform:scale(0.7)} 50%{opacity:1;transform:scale(1)} }
         @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
@@ -204,8 +291,15 @@ export default function MeridianAgent() {
         textarea{outline:none;resize:none;}
         textarea::placeholder{color:#30384a;}
 
+        /* Sidebar */
+        .chat-sidebar { transition: width 0.2s ease; }
+        .session-item:hover { background: rgba(255,255,255,0.025) !important; }
+        .session-item.active { background: rgba(232,200,122,0.06) !important; border-left-color: #e8c87a !important; }
+
         /* Responsive — tablet */
         @media (max-width: 768px) {
+          .chat-sidebar { display: none !important; }
+          .sidebar-toggle-closed { display: none !important; }
           .empty-grid { grid-template-columns: repeat(3, 1fr) !important; }
           .msg-wrap { padding: 24px 16px 16px !important; }
           .input-wrap { padding: 10px 14px 14px !important; }
@@ -236,7 +330,7 @@ export default function MeridianAgent() {
           }
 
           /* Unlock all constrained containers */
-          .chat-root, .chat-scroll-body {
+          .chat-root, .chat-scroll-body, .chat-root > div {
             height: auto !important; min-height: 0 !important; max-height: none !important;
             overflow: visible !important; flex: none !important; display: block !important;
             background: #fff !important;
@@ -347,6 +441,92 @@ export default function MeridianAgent() {
           .print-msg:last-child { border-bottom: none !important; }
         }
       `}</style>
+
+      {/* Sidebar — open */}
+      {sidebarOpen && (
+        <div className="chat-sidebar no-print" style={{
+          width: "240px", flexShrink: 0,
+          borderRight: "1px solid rgba(255,255,255,0.06)",
+          background: "rgba(6,8,12,0.98)",
+          display: "flex", flexDirection: "column", overflow: "hidden",
+        }}>
+          <div style={{ padding: "12px 12px 10px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", gap: "6px", alignItems: "center" }}>
+            <button onClick={newChat} style={{
+              flex: 1, padding: "6px 10px", cursor: "pointer",
+              background: "rgba(232,200,122,0.08)", border: "1px solid rgba(232,200,122,0.2)",
+              color: "#e8c87a", fontFamily: "monospace", fontSize: "9px", fontWeight: 700,
+              letterSpacing: "0.1em", textAlign: "left", transition: "all 0.15s",
+            }}
+              onMouseOver={e => { e.currentTarget.style.background = "rgba(232,200,122,0.14)"; }}
+              onMouseOut={e => { e.currentTarget.style.background = "rgba(232,200,122,0.08)"; }}
+            >+ NEW CHAT</button>
+            <button onClick={() => setSidebarOpen(false)} style={{
+              background: "none", border: "1px solid rgba(255,255,255,0.07)", cursor: "pointer",
+              color: "#2a3040", fontSize: "12px", padding: "5px 7px", transition: "color 0.15s",
+            }}
+              onMouseOver={e => e.currentTarget.style.color = "#8090a8"}
+              onMouseOut={e => e.currentTarget.style.color = "#2a3040"}
+            >‹</button>
+          </div>
+          <div style={{ flex: 1, overflowY: "auto", padding: "6px 0" }}>
+            {sessions.length === 0 ? (
+              <div style={{ padding: "20px 14px", fontFamily: "monospace", fontSize: "9px", color: "#1e2430", textAlign: "center", letterSpacing: "0.08em" }}>NO HISTORY YET</div>
+            ) : (
+              sessions.map(s => (
+                <div key={s.id}
+                  className={`session-item${s.id === activeSessionId ? " active" : ""}`}
+                  onClick={() => selectSession(s.id)}
+                  style={{
+                    padding: "8px 12px", cursor: "pointer",
+                    borderLeft: "2px solid transparent",
+                    display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "6px",
+                  }}
+                >
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{
+                      fontSize: "11px",
+                      color: s.id === activeSessionId ? "#e8c87a" : "#7080a0",
+                      overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                      lineHeight: 1.4,
+                    }}>{s.title}</div>
+                    <div style={{ fontFamily: "monospace", fontSize: "8px", color: "#1e2430", marginTop: "2px" }}>
+                      {formatSessionDate(s.updatedAt)}
+                    </div>
+                  </div>
+                  <button onClick={e => deleteSession(e, s.id)} style={{
+                    background: "none", border: "none", cursor: "pointer",
+                    color: "#1e2430", fontSize: "11px", padding: "1px 2px", flexShrink: 0, transition: "color 0.15s",
+                  }}
+                    onMouseOver={e => e.currentTarget.style.color = "#f87171"}
+                    onMouseOut={e => e.currentTarget.style.color = "#1e2430"}
+                  >✕</button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Sidebar toggle — collapsed */}
+      {!sidebarOpen && (
+        <div className="sidebar-toggle-closed no-print" style={{
+          width: "36px", flexShrink: 0,
+          borderRight: "1px solid rgba(255,255,255,0.06)",
+          background: "rgba(6,8,12,0.98)",
+          display: "flex", flexDirection: "column", alignItems: "center", paddingTop: "12px", gap: "10px",
+        }}>
+          <button onClick={() => setSidebarOpen(true)} style={{
+            background: "none", border: "1px solid rgba(255,255,255,0.07)", cursor: "pointer",
+            color: "#2a3040", fontSize: "12px", padding: "5px 7px", transition: "color 0.15s",
+          }}
+            onMouseOver={e => e.currentTarget.style.color = "#e8c87a"}
+            onMouseOut={e => e.currentTarget.style.color = "#2a3040"}
+          >›</button>
+        </div>
+      )}
+
+      {/* Main chat area */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0 }}>
 
       {/* Mode selector */}
       <div className="mode-selector no-print" style={{
@@ -517,7 +697,7 @@ export default function MeridianAgent() {
               onMouseOver={e => { e.currentTarget.style.borderColor = "rgba(232,200,122,0.4)"; e.currentTarget.style.color = "#e8c87a"; }}
               onMouseOut={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "#8090a8"; }}
             >⬇ PDF</button>
-            <button onClick={() => { setMessages([]); setError(null); }} style={{
+            <button onClick={newChat} style={{
               background: "rgba(255,255,255,0.04)",
               border: "1px solid rgba(255,255,255,0.1)",
               cursor: "pointer", padding: "4px 10px",
@@ -577,6 +757,8 @@ export default function MeridianAgent() {
           </div>
         </div>
       </div>
+
+      </div>{/* end main chat area */}
     </div>
   );
 }
