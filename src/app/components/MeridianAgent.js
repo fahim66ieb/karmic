@@ -315,6 +315,18 @@ export default function MeridianAgent() {
         .session-item:hover { background: rgba(255,255,255,0.025) !important; }
         .session-item.active { background: rgba(232,200,122,0.06) !important; border-left-color: #e8c87a !important; }
 
+        /* Sidebar overlay on mobile */
+        @media (max-width: 768px) {
+          .chat-sidebar {
+            position: fixed !important; top: 54px !important; left: 0 !important;
+            height: calc(100dvh - 54px) !important; z-index: 100 !important;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.6) !important;
+          }
+          .sidebar-toggle-closed { display: none !important; }
+          .sidebar-overlay { display: block !important; }
+        }
+        .sidebar-overlay { display: none; position: fixed; inset: 0; z-index: 99; background: rgba(0,0,0,0.5); }
+
         /* Tabs */
         .tabs-bar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .tabs-bar::-webkit-scrollbar { display: none; }
@@ -324,7 +336,7 @@ export default function MeridianAgent() {
 
         /* Responsive — tablet */
         @media (max-width: 768px) {
-          .chat-sidebar { display: none !important; }
+          .mobile-history-btn { display: flex !important; align-items: center; }
           .sidebar-toggle-closed { display: none !important; }
           .empty-grid { grid-template-columns: repeat(3, 1fr) !important; }
           .msg-wrap { padding: 24px 16px 16px !important; }
@@ -554,6 +566,11 @@ export default function MeridianAgent() {
       {/* Main chat area */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0 }}>
 
+      {/* Mobile sidebar overlay backdrop */}
+      {sidebarOpen && (
+        <div className="sidebar-overlay no-print" onClick={() => setSidebarOpen(false)} />
+      )}
+
       {/* Tabs bar */}
       <div className="tabs-bar no-print" style={{
         display: "flex", alignItems: "stretch",
@@ -561,6 +578,17 @@ export default function MeridianAgent() {
         background: "rgba(8,10,14,0.99)",
         overflowX: "auto", minHeight: "38px", flexShrink: 0,
       }}>
+        {/* History toggle — mobile only */}
+        <button onClick={() => setSidebarOpen(v => !v)} style={{
+          background: "none", border: "none", borderRight: "1px solid rgba(255,255,255,0.06)",
+          cursor: "pointer", color: sidebarOpen ? "#e8c87a" : "#2a3040",
+          fontSize: "14px", padding: "0 12px", flexShrink: 0, transition: "color 0.15s",
+          display: "none",
+        }}
+          className="mobile-history-btn"
+          title="Chat history"
+        >☰</button>
+
         {openTabIds.map(tabId => {
           const session = sessions.find(s => s.id === tabId);
           if (!session) return null;
