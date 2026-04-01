@@ -615,11 +615,13 @@ export default function MeridianAgent() {
                 onClick={e => { e.stopPropagation(); closeTab(tabId); }}
                 style={{
                   background: "none", border: "none", cursor: "pointer",
-                  color: "#1e2430", fontSize: "10px", padding: "0", flexShrink: 0,
-                  lineHeight: 1, transition: "color 0.15s",
+                  color: isActive ? "#8090a8" : "#3a4455", fontSize: "11px",
+                  padding: "2px 3px", flexShrink: 0, lineHeight: 1,
+                  borderRadius: "3px", transition: "color 0.15s, background 0.15s",
                 }}
-                onMouseOver={e => e.currentTarget.style.color = "#f87171"}
-                onMouseOut={e => e.currentTarget.style.color = "#1e2430"}
+                onMouseOver={e => { e.currentTarget.style.color = "#f87171"; e.currentTarget.style.background = "rgba(248,113,113,0.1)"; }}
+                onMouseOut={e => { e.currentTarget.style.color = isActive ? "#8090a8" : "#3a4455"; e.currentTarget.style.background = "transparent"; }}
+                title="Close tab"
               >✕</button>
             </div>
           );
