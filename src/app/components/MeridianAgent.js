@@ -180,8 +180,11 @@ export default function MeridianAgent() {
   };
 
   const closeTab = (id) => {
+    const session = sessions.find(s => s.id === id);
+    const isBlank = !session || session.messages.length === 0 || session.title === "New Chat";
     const newTabs = openTabIds.filter(t => t !== id);
     setOpenTabIds(newTabs);
+    if (isBlank) setSessions(prev => prev.filter(s => s.id !== id));
     if (activeSessionId === id) {
       const idx = openTabIds.indexOf(id);
       const nextId = newTabs[Math.min(idx, newTabs.length - 1)] || null;
