@@ -283,7 +283,7 @@ export default function MeridianAgent() {
                 fontFamily: "Georgia, serif", fontSize: "clamp(26px, 4vw, 40px)", fontWeight: 700,
                 color: "#f0ead6", letterSpacing: "-0.02em", lineHeight: 1.2, margin: "0 0 12px",
               }}>
-                Institutional-Grade<br />
+                Karmic Ventures<br />
                 <span style={{
                   background: "linear-gradient(90deg, #e8c87a, #c8a84a, #e8c87a)",
                   backgroundSize: "200% auto", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
