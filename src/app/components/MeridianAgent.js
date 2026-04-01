@@ -194,7 +194,7 @@ export default function MeridianAgent() {
   const isEmpty = messages.length === 0;
 
   return (
-    <div style={{ height: "100%", background: "#0a0c10", color: "#c0c8d8", fontFamily: "'Segoe UI', system-ui, sans-serif", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+    <div className="chat-root" style={{ height: "100%", background: "#0a0c10", color: "#c0c8d8", fontFamily: "'Segoe UI', system-ui, sans-serif", display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <style>{`
         @keyframes blink { 0%,100%{opacity:0.2;transform:scale(0.7)} 50%{opacity:1;transform:scale(1)} }
         @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
@@ -228,26 +228,123 @@ export default function MeridianAgent() {
 
         /* Print / PDF */
         @media print {
-          html, body { height: auto !important; overflow: visible !important; }
-          .no-print { display: none !important; }
-          body { background: #fff !important; margin: 0; }
-          .print-area {
-            background: #fff !important; color: #111 !important;
-            max-width: 100% !important; width: 100% !important;
-            padding: 24px !important; display: block !important;
-            overflow: visible !important; height: auto !important;
+          @page { size: 8.5in 11in portrait; margin: 0.75in; }
+
+          html, body {
+            height: auto !important; overflow: visible !important;
+            background: #fff !important; margin: 0 !important; padding: 0 !important;
           }
-          .print-area h1 { font-size: 18px !important; color: #111 !important; margin: 20px 0 8px !important; }
-          .print-area h2 { font-size: 13px !important; color: #333 !important; margin: 16px 0 6px !important; }
-          .print-area h3 { font-size: 11px !important; color: #555 !important; margin: 12px 0 4px !important; }
-          .print-area p, .print-area span { color: #333 !important; }
-          .print-area div { color: #333 !important; }
-          .print-area strong { color: #000 !important; }
-          .print-area code { background: #f4f4f4 !important; color: #333 !important; border: 1px solid #ddd !important; }
-          .user-bubble { background: #fdf8ec !important; border: 1px solid #c8a84a !important; color: #333 !important; max-width: 80% !important; }
-          .assistant-label { color: #666 !important; }
-          .meridian-icon { border-color: #c8a84a !important; color: #c8a84a !important; }
-          .print-msg { page-break-inside: avoid; margin-bottom: 20px !important; }
+
+          /* Unlock all constrained containers */
+          .chat-root, .chat-scroll-body {
+            height: auto !important; min-height: 0 !important; max-height: none !important;
+            overflow: visible !important; flex: none !important; display: block !important;
+            background: #fff !important;
+          }
+
+          .no-print { display: none !important; }
+
+          /* Print area — full transcript */
+          .print-area {
+            display: block !important;
+            background: #fff !important;
+            color: #111 !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 auto !important;
+            overflow: visible !important;
+            height: auto !important;
+            font-family: Georgia, "Times New Roman", serif !important;
+            font-size: 11pt !important;
+            line-height: 1.6 !important;
+          }
+
+          /* Headings */
+          .print-area h1 {
+            font-family: Georgia, serif !important;
+            font-size: 16pt !important; font-weight: 700 !important;
+            color: #111 !important; margin: 18pt 0 8pt !important;
+            border-bottom: 1pt solid #ddd; padding-bottom: 4pt;
+            page-break-after: avoid;
+          }
+          .print-area h2 {
+            font-family: Georgia, serif !important;
+            font-size: 13pt !important; font-weight: 700 !important;
+            color: #222 !important; margin: 14pt 0 6pt !important;
+            text-transform: uppercase; letter-spacing: 0.04em;
+            border-bottom: 0.5pt solid #ccc; padding-bottom: 2pt;
+            page-break-after: avoid;
+          }
+          .print-area h3 {
+            font-family: Georgia, serif !important;
+            font-size: 11pt !important; font-weight: 700 !important;
+            color: #444 !important; margin: 10pt 0 4pt !important;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            page-break-after: avoid;
+          }
+
+          /* Body text */
+          .print-area p { font-size: 11pt !important; color: #222 !important; margin: 3pt 0 !important; }
+          .print-area span { color: #222 !important; font-size: 11pt !important; }
+          .print-area div { color: #222 !important; }
+          .print-area strong { color: #000 !important; font-weight: 700 !important; }
+
+          /* Inline code */
+          .print-area code {
+            font-family: "Courier New", monospace !important;
+            font-size: 9.5pt !important;
+            background: #f5f5f5 !important;
+            color: #333 !important;
+            border: 0.5pt solid #ddd !important;
+            padding: 1pt 3pt !important;
+          }
+
+          /* Lists */
+          .print-area > div > div { color: #222 !important; font-size: 11pt !important; }
+
+          /* Table rows (monospace pipe-delimited) */
+          .print-area [style*="monospace"][style*="borderBottom"] {
+            font-family: "Courier New", monospace !important;
+            font-size: 9pt !important;
+            color: #333 !important;
+            border-bottom-color: #bbb !important;
+            white-space: pre !important;
+          }
+
+          /* User message bubble */
+          .user-bubble {
+            background: #fdf8ec !important;
+            border: 1pt solid #c8a84a !important;
+            color: #333 !important;
+            max-width: 78% !important;
+            padding: 8pt 10pt !important;
+            font-size: 11pt !important;
+            font-family: Georgia, serif !important;
+          }
+
+          /* Assistant header */
+          .assistant-label {
+            font-family: "Courier New", monospace !important;
+            font-size: 8pt !important;
+            color: #888 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 6pt !important;
+          }
+          .meridian-icon {
+            border-color: #c8a84a !important;
+            color: #c8a84a !important;
+          }
+
+          /* Per-message block */
+          .print-msg {
+            page-break-inside: avoid;
+            margin-bottom: 18pt !important;
+            padding-bottom: 12pt !important;
+            border-bottom: 0.5pt solid #eee !important;
+          }
+          .print-msg:last-child { border-bottom: none !important; }
         }
       `}</style>
 
@@ -275,7 +372,7 @@ export default function MeridianAgent() {
       </div>
 
       {/* Body */}
-      <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+      <div className="chat-scroll-body" style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
         {isEmpty ? (
           <div className="empty-wrap" style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 24px", animation: "fadeUp 0.5s ease" }}>
             <div style={{ textAlign: "center", marginBottom: "48px" }}>

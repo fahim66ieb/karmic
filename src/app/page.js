@@ -8,7 +8,7 @@ export default function Home() {
   const [tab, setTab] = useState("research");
 
   return (
-    <div style={{ height: "100dvh", background: "#0a0c10", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+    <div className="page-root" style={{ height: "100dvh", background: "#0a0c10", display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <style>{`
         * { box-sizing: border-box; }
         html, body { height: 100%; margin: 0; overflow: hidden; }
@@ -16,6 +16,14 @@ export default function Home() {
           .nav-wordmark { display: none !important; }
           .nav-tab span.tab-text { display: none !important; }
           .nav-tab { padding: 6px 12px !important; }
+        }
+        @media print {
+          html, body { height: auto !important; overflow: visible !important; }
+          .page-root, .page-content, .page-research-tab {
+            height: auto !important; min-height: 0 !important; max-height: none !important;
+            overflow: visible !important; flex: none !important; display: block !important;
+          }
+          .no-print { display: none !important; }
         }
       `}</style>
 
@@ -57,8 +65,8 @@ export default function Home() {
       </div>
 
       {/* Content */}
-      <div style={{ flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
-        <div style={{ display: tab === "research" ? "flex" : "none", flexDirection: "column", flex: 1, overflow: "hidden" }}>
+      <div className="page-content" style={{ flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        <div className="page-research-tab" style={{ display: tab === "research" ? "flex" : "none", flexDirection: "column", flex: 1, overflow: "hidden" }}>
           <MeridianAgent />
         </div>
         <div style={{ display: tab === "dashboard" ? "block" : "none", height: "100%", overflowY: "auto" }}>
