@@ -116,6 +116,7 @@ function formatSessionDate(ts) {
 export default function MeridianAgent() {
   const [sessions, setSessions] = useState([]);
   const [activeSessionId, setActiveSessionId] = useState(null);
+  const [openTabIds, setOpenTabIds] = useState([]);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -133,6 +134,7 @@ export default function MeridianAgent() {
         const data = JSON.parse(raw);
         setSessions(data.sessions || []);
         setActiveSessionId(data.activeSessionId || null);
+        setOpenTabIds(data.openTabIds || (data.activeSessionId ? [data.activeSessionId] : []));
         const active = (data.sessions || []).find(s => s.id === data.activeSessionId);
         if (active?.mode) setMode(active.mode);
       }
@@ -143,7 +145,7 @@ export default function MeridianAgent() {
   // Persist sessions to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem("meridian_sessions", JSON.stringify({ sessions, activeSessionId }));
+      localStorage.setItem("meridian_sessions", JSON.stringify({ sessions, activeSessionId, openTabIds }));
     } catch {}
   }, [sessions, activeSessionId]);
 
@@ -159,7 +161,11 @@ export default function MeridianAgent() {
   const activeMode = RESEARCH_MODES.find(m => m.id === mode);
 
   const newChat = () => {
-    setActiveSessionId(null);
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+    const session = { id, title: "New Chat", mode, createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+    setSessions(prev => [session, ...prev]);
+    setOpenTabIds(prev => [...prev, id]);
+    setActiveSessionId(id);
     setInput("");
     setError(null);
     if (textareaRef.current) textareaRef.current.style.height = "auto";
@@ -169,20 +175,37 @@ export default function MeridianAgent() {
     const s = sessions.find(s => s.id === id);
     if (s?.mode) setMode(s.mode);
     setActiveSessionId(id);
+    setOpenTabIds(prev => prev.includes(id) ? prev : [...prev, id]);
     setError(null);
+  };
+
+  const closeTab = (id) => {
+    const newTabs = openTabIds.filter(t => t !== id);
+    setOpenTabIds(newTabs);
+    if (activeSessionId === id) {
+      const idx = openTabIds.indexOf(id);
+      const nextId = newTabs[Math.min(idx, newTabs.length - 1)] || null;
+      if (nextId) {
+        const s = sessions.find(s => s.id === nextId);
+        if (s?.mode) setMode(s.mode);
+      }
+      setActiveSessionId(nextId);
+    }
   };
 
   const deleteSession = (e, id) => {
     e.stopPropagation();
     setSessions(prev => prev.filter(s => s.id !== id));
+    const newTabs = openTabIds.filter(t => t !== id);
+    setOpenTabIds(newTabs);
     if (activeSessionId === id) {
-      const remaining = sessions.filter(s => s.id !== id);
-      if (remaining.length > 0) {
-        setActiveSessionId(remaining[0].id);
-        if (remaining[0].mode) setMode(remaining[0].mode);
-      } else {
-        setActiveSessionId(null);
+      const idx = openTabIds.indexOf(id);
+      const nextId = newTabs[Math.min(idx, newTabs.length - 1)] || null;
+      if (nextId) {
+        const s = sessions.find(s => s.id === nextId);
+        if (s?.mode) setMode(s.mode);
       }
+      setActiveSessionId(nextId);
     }
   };
 
@@ -204,21 +227,17 @@ export default function MeridianAgent() {
     const currentMessages = messages;
     const next = [...currentMessages, { role: "user", content: q }];
 
+    const autoTitle = q.length > 40 ? q.slice(0, 40) + "…" : q;
     if (!sessionId) {
       sessionId = Date.now().toString(36) + Math.random().toString(36).slice(2);
-      setSessions(prev => [{
-        id: sessionId,
-        title: q.length > 40 ? q.slice(0, 40) + "…" : q,
-        mode,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-        messages: next,
-      }, ...prev]);
+      setSessions(prev => [{ id: sessionId, title: autoTitle, mode, createdAt: Date.now(), updatedAt: Date.now(), messages: next }, ...prev]);
+      setOpenTabIds(prev => [...prev, sessionId]);
       setActiveSessionId(sessionId);
     } else {
-      setSessions(prev => prev.map(s =>
-        s.id === sessionId ? { ...s, messages: next, updatedAt: Date.now() } : s
-      ));
+      setSessions(prev => prev.map(s => s.id === sessionId ? {
+        ...s, messages: next, updatedAt: Date.now(),
+        title: s.title === "New Chat" && next.filter(m => m.role === "user").length === 1 ? autoTitle : s.title,
+      } : s));
     }
 
     setLoading(true);
@@ -295,6 +314,13 @@ export default function MeridianAgent() {
         .chat-sidebar { transition: width 0.2s ease; }
         .session-item:hover { background: rgba(255,255,255,0.025) !important; }
         .session-item.active { background: rgba(232,200,122,0.06) !important; border-left-color: #e8c87a !important; }
+
+        /* Tabs */
+        .tabs-bar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .tabs-bar::-webkit-scrollbar { display: none; }
+        .chat-tab { transition: background 0.12s, border-color 0.12s; }
+        .chat-tab:hover { background: rgba(255,255,255,0.03) !important; }
+        .chat-tab.active { background: rgba(232,200,122,0.07) !important; border-bottom-color: #e8c87a !important; }
 
         /* Responsive — tablet */
         @media (max-width: 768px) {
@@ -527,6 +553,60 @@ export default function MeridianAgent() {
 
       {/* Main chat area */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0 }}>
+
+      {/* Tabs bar */}
+      <div className="tabs-bar no-print" style={{
+        display: "flex", alignItems: "stretch",
+        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        background: "rgba(8,10,14,0.99)",
+        overflowX: "auto", minHeight: "38px", flexShrink: 0,
+      }}>
+        {openTabIds.map(tabId => {
+          const session = sessions.find(s => s.id === tabId);
+          if (!session) return null;
+          const isActive = tabId === activeSessionId;
+          return (
+            <div key={tabId}
+              className={`chat-tab${isActive ? " active" : ""}`}
+              onClick={() => selectSession(tabId)}
+              style={{
+                display: "flex", alignItems: "center", gap: "6px",
+                padding: "0 12px", cursor: "pointer", flexShrink: 0,
+                maxWidth: "180px", minWidth: "80px",
+                borderBottom: `2px solid ${isActive ? "#e8c87a" : "transparent"}`,
+                borderRight: "1px solid rgba(255,255,255,0.05)",
+              }}
+            >
+              <span style={{
+                fontFamily: "monospace", fontSize: "10px",
+                color: isActive ? "#e8c87a" : "#50607a",
+                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                flex: 1,
+              }}>{session.title}</span>
+              <button
+                onClick={e => { e.stopPropagation(); closeTab(tabId); }}
+                style={{
+                  background: "none", border: "none", cursor: "pointer",
+                  color: "#1e2430", fontSize: "10px", padding: "0", flexShrink: 0,
+                  lineHeight: 1, transition: "color 0.15s",
+                }}
+                onMouseOver={e => e.currentTarget.style.color = "#f87171"}
+                onMouseOut={e => e.currentTarget.style.color = "#1e2430"}
+              >✕</button>
+            </div>
+          );
+        })}
+        <button onClick={newChat} style={{
+          background: "none", border: "none", borderRight: "1px solid rgba(255,255,255,0.05)",
+          cursor: "pointer", color: "#2a3040", fontSize: "18px",
+          padding: "0 14px", flexShrink: 0, transition: "color 0.15s",
+          display: "flex", alignItems: "center",
+        }}
+          onMouseOver={e => e.currentTarget.style.color = "#e8c87a"}
+          onMouseOut={e => e.currentTarget.style.color = "#2a3040"}
+          title="New chat"
+        >+</button>
+      </div>
 
       {/* Mode selector */}
       <div className="mode-selector no-print" style={{
