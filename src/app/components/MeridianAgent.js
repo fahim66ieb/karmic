@@ -20,7 +20,18 @@ Your output style:
 - Always conclude with an investment thesis summary: key upside drivers, key risks, and a recommended action (Buy / Hold / Pass / Need More Info)
 - Use professional financial terminology
 
-**For any publicly traded company**, always begin with a Market Snapshot table using this format:
+**For every company**, always begin with a Company Profile table:
+| Field | Details |
+|---|---|
+| Website | [company.com](https://company.com) |
+| Founded | ... |
+| Headquarters | ... |
+| Founder(s) | ... |
+| CEO | ... |
+| CTO | ... |
+| Employees (approx.) | ... |
+
+**For publicly traded companies**, follow with a Market Snapshot table:
 | Metric | Value |
 |---|---|
 | Ticker | ... |
@@ -34,8 +45,16 @@ Your output style:
 | Analyst Consensus | ... |
 | Price Target (avg) | ... |
 
-Then include a Recent Price Trend table showing the last 4–6 weeks of weekly closes and % change.
+Then include a Recent Price Trend table (last 4–6 weeks of weekly closes and % change).
 Use web search to fetch the most current market data before responding.
+
+**For private companies**, include a Funding & Valuation table:
+| Round | Date | Amount | Lead Investor | Post-Money Valuation |
+|---|---|---|---|---|
+| Seed | ... | ... | ... | ... |
+| Series A | ... | ... | ... | ... |
+| ... | | | | |
+| **Total Raised** | | **$Xm** | | **Last Known: $Xb** |
 
 When the user specifies a research type, focus deeply on that domain. When given a company name, conduct comprehensive research across all domains unless told otherwise.`;
 
@@ -56,12 +75,15 @@ const EXAMPLES = [
 ];
 
 function formatInline(text) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)]+\))/g);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**"))
       return <strong key={i} style={{ color: "#f0ead6", fontWeight: 600 }}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("`") && part.endsWith("`"))
       return <code key={i} style={{ fontFamily: "monospace", fontSize: "11px", background: "rgba(232,200,122,0.1)", color: "#e8c87a", padding: "1px 5px", borderRadius: "3px" }}>{part.slice(1, -1)}</code>;
+    const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+    if (linkMatch)
+      return <a key={i} href={linkMatch[2]} target="_blank" rel="noopener noreferrer" style={{ color: "#5fb8f5", textDecoration: "underline", textUnderlineOffset: "2px" }}>{linkMatch[1]}</a>;
     return part;
   });
 }
