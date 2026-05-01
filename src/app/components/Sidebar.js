@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LayoutDashboard, GitBranch, Camera, ChevronLeft, ChevronRight } from "lucide-react";
+import { LayoutDashboard, GitBranch, Camera, Layers, ChevronLeft, ChevronRight } from "lucide-react";
 
 const NAV = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Command Center" },
   { href: "/pdlc", icon: GitBranch, label: "PDLC Pipeline" },
+  { href: "/use-cases", icon: Layers, label: "20 AI Pillars" },
   { href: "/use-cases/appraiser", icon: Camera, label: "CV Appraiser" },
 ];
 

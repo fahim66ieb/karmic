@@ -1,61 +1,67 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, Circle, Loader2, AlertCircle } from "lucide-react";
+import { CheckCircle2, Circle, Loader2 } from "lucide-react";
 import Sidebar from "./Sidebar";
 
 const LIME = "#deff9a";
 
 const PIPELINE_NODES = [
   {
-    id: "ingest",
-    label: "VEHICLE INGEST",
-    sublabel: "Trade acquisition & VIN decode",
-    detail: "AI decodes VIN, pulls CARFAX, classifies trim & options via NLP",
+    id: "synthesis",
+    label: "01 · AUTONOMOUS SYNTHESIS",
+    sublabel: "LLM-generated code from product specs",
+    detail: "1 Squad Architect = 15 developers. Engineers become architects and reviewers. 10× throughput on greenfield development. Enables the product team cadence Imperative 2 demands.",
+    stat: "10× throughput",
   },
   {
-    id: "inspect",
-    label: "AI INSPECTION",
-    sublabel: "CV damage detection & grading",
-    detail: "360° photogrammetry + LIDAR scan → defect map, condition grade",
+    id: "qa",
+    label: "02 · SELF-HEALING QA",
+    sublabel: "AI test generation & regression detection",
+    detail: "Zero manual test authoring. Defect detection at commit time. Continuous delivery with confidence — not sprint-review surprise. 1,800+ regression tests in under 5 minutes.",
+    stat: "0 manual tests",
   },
   {
-    id: "recon",
-    label: "RECON QUOTE",
-    sublabel: "Automated repair & detail pricing",
-    detail: "LLM cross-references labor rates + parts catalog → instant quote",
+    id: "security",
+    label: "03 · SECURITY MESH",
+    sublabel: "SAST/DAST embedded in every release",
+    detail: "Zero-trust by default. PCI-DSS and SOC 2 compliance automated in the pipeline. AI-generated code reviewed for injection vectors. Security is not a gate — it is a continuous posture.",
+    stat: "SOC 2 · PCI-DSS",
   },
   {
-    id: "price",
-    label: "MARKET PRICING",
-    sublabel: "Wholesale & retail valuation",
-    detail: "Live auction comps + demand signal → price band with confidence interval",
+    id: "deploy",
+    label: "04 · ZERO-TOUCH DEPLOY",
+    sublabel: "Blue/green + AI-monitored canary releases",
+    detail: "Automated rollback on anomaly. This is how we 'Transform While We Perform' — new capability ships without touching production stability. 300 locations, zero disruption.",
+    stat: "99.97% uptime",
   },
 ];
 
 const LOG_LINES = [
-  { delay: 0, text: "[ 09:41:00 ] PDLC ENGINE v3.2.1 — BOOT SEQUENCE COMPLETE", color: LIME },
-  { delay: 600, text: "[ 09:41:01 ] Connecting to VIN decode API... OK (12ms)", color: "#ffffff88" },
-  { delay: 1200, text: "[ 09:41:02 ] INGEST — VIN 1HGCV1F34NA012345 received", color: "#ffffff88" },
-  { delay: 1900, text: "[ 09:41:03 ] Vehicle identified: 2022 Honda Accord Sport 2.0T", color: LIME },
-  { delay: 2600, text: "[ 09:41:04 ] CARFAX pull: 1 owner, 0 accidents, clean title", color: "#7dd3fc" },
-  { delay: 3400, text: "[ 09:41:05 ] INSPECT — Camera array initializing (48 sensors)...", color: "#ffffff88" },
-  { delay: 4200, text: "[ 09:41:06 ] Photogrammetry scan: 100% coverage achieved", color: "#ffffff88" },
-  { delay: 5000, text: "[ 09:41:07 ] Defects detected: minor curb rash (RR wheel), hood scuff", color: "#fca5a5" },
-  { delay: 5800, text: "[ 09:41:08 ] Condition grade assigned: GRADE 3.8 / 5.0", color: LIME },
-  { delay: 6600, text: "[ 09:41:09 ] RECON — Fetching labor rates for ZIP 90210...", color: "#ffffff88" },
-  { delay: 7400, text: "[ 09:41:10 ] Recon quote generated: $1,240 (±$80)", color: LIME },
-  { delay: 8100, text: "[ 09:41:11 ] Detail package: Premier ($320) — auto-approved", color: "#7dd3fc" },
-  { delay: 8900, text: "[ 09:41:12 ] PRICING — Pulling Manheim comps (last 30 days)...", color: "#ffffff88" },
-  { delay: 9700, text: "[ 09:41:13 ] 14 comparable units found in region", color: "#ffffff88" },
-  { delay: 10400, text: "[ 09:41:14 ] Wholesale band: $22,400 – $24,100", color: LIME },
-  { delay: 11200, text: "[ 09:41:15 ] Retail target: $25,999 (confidence: 91.4%)", color: LIME },
-  { delay: 11900, text: "[ 09:41:16 ] PIPELINE COMPLETE — 4/4 stages passed ✓", color: LIME },
+  { delay: 0,     text: "[ AGENTIC PDLC v3.2.1 ] — ENGINE BOOT COMPLETE", color: LIME },
+  { delay: 500,   text: "[ 01 SYNTHESIS ] Reading product spec: Deal Jacket API v2.4", color: "#ffffff88" },
+  { delay: 1100,  text: "[ 01 SYNTHESIS ] LLM model: claude-sonnet-4-6 · context: 42,800 tokens", color: "#ffffff88" },
+  { delay: 1800,  text: "[ 01 SYNTHESIS ] Generating: routes, handlers, Drive ID hooks, unit tests...", color: "#ffffff88" },
+  { delay: 2600,  text: "[ 01 SYNTHESIS ] ✓ 1,247 lines generated · 38 functions · 12 endpoints", color: LIME },
+  { delay: 3200,  text: "[ 02 SELF-HEALING QA ] Analyzing diff — generating regression suite...", color: "#ffffff88" },
+  { delay: 4000,  text: "[ 02 SELF-HEALING QA ] 1,847 tests generated in 4m 12s", color: "#ffffff88" },
+  { delay: 4700,  text: "[ 02 SELF-HEALING QA ] Running: unit (pass) · integration (pass) · e2e (pass)", color: "#ffffff88" },
+  { delay: 5400,  text: "[ 02 SELF-HEALING QA ] ✓ 1,847/1,847 passed · 0 regressions detected", color: LIME },
+  { delay: 6100,  text: "[ 03 SECURITY MESH ] SAST scan initiated — checking injection vectors...", color: "#ffffff88" },
+  { delay: 6800,  text: "[ 03 SECURITY MESH ] DAST: Drive ID API endpoints scanned (12 routes)", color: "#ffffff88" },
+  { delay: 7400,  text: "[ 03 SECURITY MESH ] PCI-DSS controls: verified · SOC 2 evidence: captured", color: "#7dd3fc" },
+  { delay: 8100,  text: "[ 03 SECURITY MESH ] ✓ 0 critical · 0 high · 2 medium (auto-remediated)", color: LIME },
+  { delay: 8700,  text: "[ 04 ZERO-TOUCH DEPLOY ] Blue/green swap queued for 300-location fleet", color: "#ffffff88" },
+  { delay: 9400,  text: "[ 04 ZERO-TOUCH DEPLOY ] Canary: 5% traffic → monitoring anomaly threshold...", color: "#ffffff88" },
+  { delay: 10100, text: "[ 04 ZERO-TOUCH DEPLOY ] Canary health: ✓ p99 latency 48ms · error rate 0.00%", color: "#ffffff88" },
+  { delay: 10800, text: "[ 04 ZERO-TOUCH DEPLOY ] Full traffic cutover — 300 locations · uptime: 99.97%", color: "#ffffff88" },
+  { delay: 11500, text: "[ 04 ZERO-TOUCH DEPLOY ] ✓ Deal Jacket API v2.4 LIVE — Transform While We Perform", color: LIME },
+  { delay: 12200, text: "[ AGENTIC PDLC ] ◈ PIPELINE COMPLETE — 4/4 stages · release shipped", color: LIME },
 ];
 
 export default function PDLCPage() {
-  const [activeNode, setActiveNode] = useState(0);
+  const [activeNode, setActiveNode] = useState(-1);
   const [completedNodes, setCompletedNodes] = useState([]);
   const [running, setRunning] = useState(false);
   const [logLines, setLogLines] = useState([]);
@@ -75,25 +81,19 @@ export default function PDLCPage() {
     setLogLines([]);
     setDone(false);
 
-    // Advance nodes
     PIPELINE_NODES.forEach((_, idx) => {
-      setTimeout(() => {
-        setActiveNode(idx);
-      }, idx * 3000);
+      setTimeout(() => setActiveNode(idx), idx * 3200);
       setTimeout(() => {
         setCompletedNodes((prev) => [...prev, idx]);
         if (idx === PIPELINE_NODES.length - 1) {
           setRunning(false);
           setDone(true);
         }
-      }, idx * 3000 + 2400);
+      }, idx * 3200 + 2600);
     });
 
-    // Stream log lines
     LOG_LINES.forEach(({ delay, text, color }) => {
-      setTimeout(() => {
-        setLogLines((prev) => [...prev, { text, color, id: delay }]);
-      }, delay);
+      setTimeout(() => setLogLines((prev) => [...prev, { text, color, id: delay }]), delay);
     });
   }
 
@@ -101,7 +101,7 @@ export default function PDLCPage() {
     triggerFlash();
     setRunning(false);
     setCompletedNodes([]);
-    setActiveNode(0);
+    setActiveNode(-1);
     setLogLines([]);
     setDone(false);
   }
@@ -110,7 +110,6 @@ export default function PDLCPage() {
     <div className="flex h-screen" style={{ background: "#000", fontFamily: "'Courier New', monospace" }}>
       <Sidebar />
 
-      {/* Haptic flash */}
       <AnimatePresence>
         {flash && (
           <motion.div
@@ -126,20 +125,29 @@ export default function PDLCPage() {
       </AnimatePresence>
 
       <main className="flex-1 overflow-y-auto pb-16">
-        {/* Header */}
         <div
           className="sticky top-0 z-10 px-8 py-4"
           style={{ background: "rgba(0,0,0,0.9)", borderBottom: "1px solid #deff9a14" }}
         >
           <div className="text-xs uppercase tracking-widest mb-0.5" style={{ color: "#deff9a66" }}>
-            AGENTIC PIPELINE
+            SECTION 06 · ENGINEERING MODEL
           </div>
           <div className="text-lg font-bold tracking-wide" style={{ color: "#fff" }}>
-            PDLC — PRODUCT DELIVERY LIFECYCLE
+            AGENTIC PDLC — MACHINE-SPEED CONTINUOUS FLOW
           </div>
         </div>
 
         <div className="px-8 py-6 space-y-8">
+          {/* Context callout */}
+          <div className="rounded-lg px-5 py-4" style={{ background: "#deff9a08", border: "1px solid #deff9a22" }}>
+            <p className="text-sm leading-relaxed" style={{ color: "#ffffffcc" }}>
+              Replacing human-bottlenecked sprints with{" "}
+              <span style={{ color: LIME }}>1 Squad Architect = 15 Developers</span>. Continuous release. No sprints.
+              Imperative 2 (product-led teams) runs on this infrastructure — enabling the product team cadence AutoNation
+              needs to Transform While We Perform.
+            </p>
+          </div>
+
           {/* Pipeline nodes */}
           <section>
             <div className="text-xs uppercase tracking-widest mb-5" style={{ color: "#ffffff33" }}>
@@ -149,11 +157,9 @@ export default function PDLCPage() {
               {PIPELINE_NODES.map((node, idx) => {
                 const isCompleted = completedNodes.includes(idx);
                 const isActive = activeNode === idx && running;
-                const isPending = !isCompleted && !isActive;
 
                 return (
                   <div key={node.id} className="flex items-stretch gap-4">
-                    {/* Connector track */}
                     <div className="flex flex-col items-center">
                       <motion.div
                         animate={isActive ? { scale: [1, 1.3, 1] } : { scale: 1 }}
@@ -186,7 +192,6 @@ export default function PDLCPage() {
                       )}
                     </div>
 
-                    {/* Card */}
                     <motion.div
                       className="flex-1 rounded-lg p-4 mb-3"
                       animate={{
@@ -196,36 +201,35 @@ export default function PDLCPage() {
                       transition={{ duration: 0.3 }}
                       style={{ border: "1px solid #deff9a18" }}
                     >
-                      <div className="flex items-center gap-2 mb-1">
-                        <span
-                          className="text-xs font-bold uppercase tracking-widest"
-                          style={{ color: isCompleted || isActive ? LIME : "#ffffff66" }}
-                        >
-                          {node.label}
-                        </span>
-                        {isCompleted && (
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center gap-2">
                           <span
-                            className="text-xs px-1.5 py-0.5 rounded uppercase"
-                            style={{ background: LIME + "18", color: LIME, fontSize: "9px", letterSpacing: "0.08em" }}
+                            className="text-xs font-bold uppercase tracking-widest"
+                            style={{ color: isCompleted || isActive ? LIME : "#ffffff66" }}
                           >
-                            COMPLETE
+                            {node.label}
                           </span>
-                        )}
-                        {isActive && (
-                          <span
-                            className="text-xs px-1.5 py-0.5 rounded uppercase"
-                            style={{ background: "#7dd3fc18", color: "#7dd3fc", fontSize: "9px", letterSpacing: "0.08em" }}
-                          >
-                            PROCESSING
-                          </span>
-                        )}
+                          {isCompleted && (
+                            <span
+                              className="text-xs px-1.5 py-0.5 rounded uppercase"
+                              style={{ background: LIME + "18", color: LIME, fontSize: "9px" }}
+                            >
+                              COMPLETE
+                            </span>
+                          )}
+                          {isActive && (
+                            <span
+                              className="text-xs px-1.5 py-0.5 rounded uppercase"
+                              style={{ background: "#7dd3fc18", color: "#7dd3fc", fontSize: "9px" }}
+                            >
+                              PROCESSING
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-xs" style={{ color: "#deff9a55" }}>{node.stat}</span>
                       </div>
-                      <div className="text-xs mb-1" style={{ color: "#ffffff55" }}>
-                        {node.sublabel}
-                      </div>
-                      <div className="text-xs" style={{ color: "#ffffff33" }}>
-                        {node.detail}
-                      </div>
+                      <div className="text-xs mb-1" style={{ color: "#ffffff55" }}>{node.sublabel}</div>
+                      <div className="text-xs leading-relaxed" style={{ color: "#ffffff33" }}>{node.detail}</div>
                     </motion.div>
                   </div>
                 );
@@ -247,19 +251,14 @@ export default function PDLCPage() {
                 opacity: running ? 0.6 : 1,
               }}
             >
-              {running ? <Loader2 size={13} className="animate-spin" /> : null}
-              {running ? "RUNNING PIPELINE..." : "▶ RUN PIPELINE"}
+              {running && <Loader2 size={13} className="animate-spin" />}
+              {running ? "PIPELINE RUNNING..." : "▶ RUN AGENTIC PDLC"}
             </button>
             {(done || logLines.length > 0) && (
               <button
                 onClick={reset}
-                className="px-5 py-2.5 rounded text-xs font-bold uppercase tracking-widest transition-all duration-150"
-                style={{
-                  background: "transparent",
-                  color: "#ffffff55",
-                  border: "1px solid #deff9a22",
-                  cursor: "pointer",
-                }}
+                className="px-5 py-2.5 rounded text-xs font-bold uppercase tracking-widest"
+                style={{ background: "transparent", color: "#ffffff55", border: "1px solid #deff9a22", cursor: "pointer" }}
               >
                 RESET
               </button>
@@ -270,22 +269,19 @@ export default function PDLCPage() {
           {logLines.length > 0 && (
             <section>
               <div className="text-xs uppercase tracking-widest mb-3" style={{ color: "#ffffff33" }}>
-                AGENT TERMINAL LOG
+                AGENT TERMINAL — stdout
               </div>
-              <div
-                className="rounded-lg overflow-hidden"
-                style={{ border: "1px solid #deff9a18", background: "#050505" }}
-              >
+              <div className="rounded-lg overflow-hidden" style={{ border: "1px solid #deff9a18", background: "#050505" }}>
                 <div
                   className="px-4 py-2 flex items-center gap-2"
                   style={{ background: "#0a0a0a", borderBottom: "1px solid #deff9a14" }}
                 >
                   <div className="w-1.5 h-1.5 rounded-full" style={{ background: running ? LIME : "#ffffff33" }} />
                   <span className="text-xs" style={{ color: "#deff9a66" }}>
-                    pdlc-engine · stdout
+                    agentic-pdlc · deal-jacket-api-v2.4 · autonation-platform
                   </span>
                 </div>
-                <div className="p-4 max-h-64 overflow-y-auto space-y-1">
+                <div className="p-4 max-h-72 overflow-y-auto space-y-1">
                   <AnimatePresence initial={false}>
                     {logLines.map((line) => (
                       <motion.div
@@ -307,7 +303,7 @@ export default function PDLCPage() {
                       className="mt-2 text-xs font-bold"
                       style={{ color: LIME }}
                     >
-                      ◈ PIPELINE EXECUTION SUCCESSFUL
+                      ◈ TRANSFORM WHILE WE PERFORM — RELEASE SHIPPED, OPERATIONS UNINTERRUPTED
                     </motion.div>
                   )}
                 </div>

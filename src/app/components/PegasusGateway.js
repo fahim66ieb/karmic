@@ -7,13 +7,14 @@ import { motion, AnimatePresence } from "framer-motion";
 const CORRECT_PASSWORD = "PEGASUS_BOARD_2026";
 
 const BOOT_LINES = [
-  "MERIDIAN SECURE SHELL v4.1.0",
-  "Initializing quantum-encrypted channel...",
-  "Authenticating board-level credentials...",
-  "Connecting to Project Pegasus grid...",
-  "Neural inference nodes: ONLINE",
-  "Market intelligence feeds: LIVE",
-  "Awaiting authorization key.",
+  "AUTONATION TECHNOLOGY STRATEGY 2026–2029",
+  "CIO Strategic Manifesto | Full-Stack Transformation",
+  "Building on Project Pegasus — April 2026",
+  "Initializing unified data foundation...",
+  "Drive ID identity layer: CONNECTING",
+  "300 rooftop fulfillment nodes: ONLINE",
+  "Alpha Lighthouse stores: 5 SELECTED",
+  "Awaiting board-level authorization.",
   "",
 ];
 
@@ -23,8 +24,8 @@ export default function PegasusGateway() {
   const [bootDone, setBootDone] = useState(false);
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
-  const [flash, setFlash] = useState(false);
   const [authenticating, setAuthenticating] = useState(false);
+  const [flash, setFlash] = useState(false);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -58,7 +59,6 @@ export default function PegasusGateway() {
       } else {
         setError("ACCESS DENIED — Invalid authorization key.");
         setInput("");
-        triggerHaptic();
       }
     }
   }
@@ -69,17 +69,11 @@ export default function PegasusGateway() {
       style={{ background: "#000" }}
     >
       {/* Scan line */}
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        aria-hidden
-      >
-        <div
-          className="absolute left-0 right-0 h-px opacity-10 scan-line"
-          style={{ background: "#deff9a" }}
-        />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+        <div className="absolute left-0 right-0 h-px opacity-10 scan-line" style={{ background: "#deff9a" }} />
       </div>
 
-      {/* Haptic flash overlay */}
+      {/* Haptic flash */}
       <AnimatePresence>
         {flash && (
           <motion.div
@@ -94,11 +88,7 @@ export default function PegasusGateway() {
         )}
       </AnimatePresence>
 
-      {/* Terminal card */}
-      <div
-        className="w-full max-w-2xl px-4"
-        style={{ fontFamily: "'Courier New', monospace" }}
-      >
+      <div className="w-full max-w-2xl px-4" style={{ fontFamily: "'Courier New', monospace" }}>
         {/* Logo */}
         <div className="mb-8 text-center">
           <div
@@ -107,36 +97,23 @@ export default function PegasusGateway() {
           >
             ◈ PEGASUS
           </div>
-          <div
-            className="mt-1 text-xs tracking-widest uppercase"
-            style={{ color: "#ffffff44", letterSpacing: "0.3em" }}
-          >
-            AUTOMOTIVE INTELLIGENCE PLATFORM
+          <div className="mt-1 text-xs tracking-widest uppercase" style={{ color: "#ffffff44", letterSpacing: "0.3em" }}>
+            AUTONATION · TECHNOLOGY STRATEGY 2026–2029
           </div>
         </div>
 
-        {/* Terminal window */}
+        {/* Terminal */}
         <div
           className="rounded-lg border p-6"
-          style={{
-            background: "#0a0a0a",
-            borderColor: "#deff9a22",
-            boxShadow: "0 0 40px #deff9a11",
-          }}
+          style={{ background: "#0a0a0a", borderColor: "#deff9a22", boxShadow: "0 0 40px #deff9a11" }}
         >
           {/* Title bar */}
-          <div
-            className="flex items-center gap-2 mb-4 pb-3"
-            style={{ borderBottom: "1px solid #deff9a22" }}
-          >
+          <div className="flex items-center gap-2 mb-4 pb-3" style={{ borderBottom: "1px solid #deff9a22" }}>
             <div className="w-2.5 h-2.5 rounded-full" style={{ background: "#ff5f57" }} />
             <div className="w-2.5 h-2.5 rounded-full" style={{ background: "#febc2e" }} />
             <div className="w-2.5 h-2.5 rounded-full" style={{ background: "#28c840" }} />
-            <span
-              className="ml-2 text-xs uppercase tracking-widest"
-              style={{ color: "#ffffff33" }}
-            >
-              secure-shell — pegasus@meridian
+            <span className="ml-2 text-xs uppercase tracking-widest" style={{ color: "#ffffff33" }}>
+              secure-shell — board@autonation-pegasus
             </span>
           </div>
 
@@ -156,15 +133,8 @@ export default function PegasusGateway() {
           {/* Auth prompt */}
           <AnimatePresence>
             {bootDone && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4 }}
-              >
-                <div
-                  className="text-sm mb-2"
-                  style={{ color: "#deff9a" }}
-                >
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+                <div className="text-sm mb-2" style={{ color: "#deff9a" }}>
                   AUTHORIZATION KEY:
                 </div>
                 <div
@@ -176,27 +146,15 @@ export default function PegasusGateway() {
                     ref={inputRef}
                     type="password"
                     value={input}
-                    onChange={(e) => {
-                      setInput(e.target.value);
-                      setError("");
-                    }}
+                    onChange={(e) => { setInput(e.target.value); setError(""); }}
                     onKeyDown={handleKeyDown}
-                    placeholder="Enter access code..."
+                    placeholder="Enter board access code..."
                     className="flex-1 bg-transparent outline-none text-sm tracking-widest"
-                    style={{
-                      color: "#deff9a",
-                      caretColor: "#deff9a",
-                      fontFamily: "'Courier New', monospace",
-                    }}
+                    style={{ color: "#deff9a", caretColor: "#deff9a", fontFamily: "'Courier New', monospace" }}
                     autoComplete="off"
                     spellCheck={false}
                   />
-                  <span
-                    className="cursor-blink"
-                    style={{ color: "#deff9a", opacity: 0.8 }}
-                  >
-                    █
-                  </span>
+                  <span className="cursor-blink" style={{ color: "#deff9a", opacity: 0.8 }}>█</span>
                 </div>
 
                 {error && (
@@ -217,27 +175,20 @@ export default function PegasusGateway() {
                     className="mt-3 text-sm"
                     style={{ color: "#deff9a" }}
                   >
-                    ◈ Authentication confirmed. Launching command center...
+                    ◈ Board credentials confirmed. Launching Command Center...
                   </motion.div>
                 )}
 
-                <div
-                  className="mt-4 text-xs"
-                  style={{ color: "#ffffff22" }}
-                >
-                  Press ENTER to authenticate. Unauthorized access is monitored and prosecuted.
+                <div className="mt-4 text-xs" style={{ color: "#ffffff22" }}>
+                  STRICTLY CONFIDENTIAL · AutoNation Technology Strategy 2026–2029 · CIO Strategic Manifesto
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Bottom badge */}
-        <div
-          className="mt-6 text-center text-xs tracking-widest uppercase"
-          style={{ color: "#ffffff1a", letterSpacing: "0.25em" }}
-        >
-          PROJECT PEGASUS · BOARD PRESENTATION · APRIL 2026
+        <div className="mt-6 text-center text-xs tracking-widest uppercase" style={{ color: "#ffffff1a", letterSpacing: "0.25em" }}>
+          $32.5M INVESTMENT · $232M TARGET IMPACT · 7.1× ROI
         </div>
       </div>
     </div>
