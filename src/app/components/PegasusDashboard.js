@@ -107,12 +107,12 @@ const TAG_COLORS = {
   PDLC: "#f9a8d4",
 };
 
-function randomFeedEntry(prevId) {
+function randomFeedEntry() {
   const bucket = FEED_POOL[Math.floor(Math.random() * FEED_POOL.length)];
   const msg = bucket.msgs[Math.floor(Math.random() * bucket.msgs.length)];
   const now = new Date();
   const ts = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
-  return { id: prevId + 1, ts, msg, tag: bucket.tag };
+  return { id: `${Date.now()}-${Math.random()}`, ts, msg, tag: bucket.tag };
 }
 
 function KPICard({ icon: Icon, label, value, delta, sub, positive, index }) {
@@ -166,7 +166,7 @@ export default function PegasusDashboard() {
   useEffect(() => {
     const interval = setInterval(() => {
       setFeed((prev) => {
-        const entry = randomFeedEntry(prev[0].id);
+        const entry = randomFeedEntry();
         return [entry, ...prev].slice(0, 40);
       });
       setFeedFlash(true);
