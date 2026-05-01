@@ -166,7 +166,7 @@ export default function PegasusDashboard() {
   useEffect(() => {
     const interval = setInterval(() => {
       setFeed((prev) => {
-        const entry = randomFeedEntry(prev[prev.length - 1].id);
+        const entry = randomFeedEntry(prev[0].id);
         return [entry, ...prev].slice(0, 40);
       });
       setFeedFlash(true);
