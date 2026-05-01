@@ -154,7 +154,7 @@ export default function PillarDetail({ pillar }) {
               {activeTab === "HOW IT WORKS" && (
                 <div className="space-y-4 max-w-3xl">
                   {pillar.steps.map((step, idx) => (
-                    <div key={idx} className="flex gap-4">
+                    <div key={step.title} className="flex gap-4">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold"
@@ -199,7 +199,7 @@ export default function PillarDetail({ pillar }) {
                       <div className="text-xs uppercase tracking-widest mb-3" style={{ color: "#ffffff33" }}>RISK FLAGS</div>
                       <div className="space-y-2">
                         {pillar.risks.map((r, i) => (
-                          <div key={i} className="flex gap-3 rounded-lg p-3" style={{ background: "#0a0a0a", border: "1px solid #fca5a522" }}>
+                          <div key={`risk-${i}`} className="flex gap-3 rounded-lg p-3" style={{ background: "#0a0a0a", border: "1px solid #fca5a522" }}>
                             <span style={{ color: "#fca5a5" }}>⚠</span>
                             <span className="text-xs leading-relaxed" style={{ color: "#ffffffaa" }}>{r}</span>
                           </div>
@@ -222,7 +222,7 @@ export default function PillarDetail({ pillar }) {
                         </div>
                         <ul className="space-y-1">
                           {phase.items.map((item, i) => (
-                            <li key={i} className="flex gap-2 text-xs" style={{ color: "#ffffffaa" }}>
+                            <li key={`item-${i}`} className="flex gap-2 text-xs" style={{ color: "#ffffffaa" }}>
                               <span style={{ color: color + "88" }}>›</span>
                               {item}
                             </li>

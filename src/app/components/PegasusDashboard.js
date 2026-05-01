@@ -43,13 +43,13 @@ const KPI_CARDS = [
 ];
 
 const BRAIN_FEED_INITIAL = [
-  { id: 1, ts: "09:41:02", msg: "DRIVE ID — Household identity stitched: VIN 1HGCV1F34NA012345 linked to Lopez family fleet (3 vehicles)", tag: "IDENTITY" },
-  { id: 2, ts: "09:41:08", msg: "CV APPRAISER — 2023 Ford F-150 XLT 4x4 bindable offer: $31,200 (4m 38s — Carvana parity achieved)", tag: "APPRAISAL" },
-  { id: 3, ts: "09:41:14", msg: "DEAL JACKET — State persisted: digital-to-showroom handoff completed, zero re-entry, LA Cerritos store", tag: "DEAL" },
-  { id: 4, ts: "09:41:21", msg: "F&I ENGINE — Personalized product surfaced via Drive ID profile: GAP + VSC penetration +18% vs. baseline", tag: "F&I" },
-  { id: 5, ts: "09:41:29", msg: "PREDICTIVE SERVICE — Telematics trigger: 2021 Accord (Lopez fleet) brake wear at 82% — outreach queued", tag: "SERVICE" },
-  { id: 6, ts: "09:41:37", msg: "PRICING AI — Pillar 09 flash discount: 2022 Camry SE (47 days on lot) repriced -$800 to accelerate turn", tag: "PRICING" },
-  { id: 7, ts: "09:41:45", msg: "PDLC AGENT — Autonomous Synthesis: 847 lines generated, Self-Healing QA passed, canary deploy live", tag: "PDLC" },
+  { id: "init-1", ts: "09:41:02", msg: "DRIVE ID — Household identity stitched: VIN 1HGCV1F34NA012345 linked to Lopez family fleet (3 vehicles)", tag: "IDENTITY" },
+  { id: "init-2", ts: "09:41:08", msg: "CV APPRAISER — 2023 Ford F-150 XLT 4x4 bindable offer: $31,200 (4m 38s — Carvana parity achieved)", tag: "APPRAISAL" },
+  { id: "init-3", ts: "09:41:14", msg: "DEAL JACKET — State persisted: digital-to-showroom handoff completed, zero re-entry, LA Cerritos store", tag: "DEAL" },
+  { id: "init-4", ts: "09:41:21", msg: "F&I ENGINE — Personalized product surfaced via Drive ID profile: GAP + VSC penetration +18% vs. baseline", tag: "F&I" },
+  { id: "init-5", ts: "09:41:29", msg: "PREDICTIVE SERVICE — Telematics trigger: 2021 Accord (Lopez fleet) brake wear at 82% — outreach queued", tag: "SERVICE" },
+  { id: "init-6", ts: "09:41:37", msg: "PRICING AI — Pillar 09 flash discount: 2022 Camry SE (47 days on lot) repriced -$800 to accelerate turn", tag: "PRICING" },
+  { id: "init-7", ts: "09:41:45", msg: "PDLC AGENT — Autonomous Synthesis: 847 lines generated, Self-Healing QA passed, canary deploy live", tag: "PDLC" },
 ];
 
 const FEED_POOL = [

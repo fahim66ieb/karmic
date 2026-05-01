@@ -365,7 +365,7 @@ export default function AppraiserPage() {
                     </div>
                     <div className="space-y-2">
                       {result.defects.map((d, i) => (
-                        <div key={i} className="flex items-center gap-3">
+                        <div key={d.desc} className="flex items-center gap-3">
                           <AlertTriangle size={12} color={defectColors[d.severity]} />
                           <span className="text-xs" style={{ color: "#ffffffcc" }}>{d.desc}</span>
                           <span

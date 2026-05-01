@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, Circle, Loader2 } from "lucide-react";
 import Sidebar from "./Sidebar";
@@ -67,6 +67,13 @@ export default function PDLCPage() {
   const [logLines, setLogLines] = useState([]);
   const [done, setDone] = useState(false);
   const [flash, setFlash] = useState(false);
+  const timerRefs = useRef([]);
+  const runRef = useRef(0);
+
+  function clearTimers() {
+    timerRefs.current.forEach(clearTimeout);
+    timerRefs.current = [];
+  }
 
   function triggerFlash() {
     setFlash(true);
@@ -74,6 +81,9 @@ export default function PDLCPage() {
   }
 
   function startPipeline() {
+    clearTimers();
+    runRef.current += 1;
+    const run = runRef.current;
     triggerFlash();
     setRunning(true);
     setCompletedNodes([]);
@@ -82,22 +92,25 @@ export default function PDLCPage() {
     setDone(false);
 
     PIPELINE_NODES.forEach((_, idx) => {
-      setTimeout(() => setActiveNode(idx), idx * 3200);
-      setTimeout(() => {
+      timerRefs.current.push(setTimeout(() => setActiveNode(idx), idx * 3200));
+      timerRefs.current.push(setTimeout(() => {
         setCompletedNodes((prev) => [...prev, idx]);
         if (idx === PIPELINE_NODES.length - 1) {
           setRunning(false);
           setDone(true);
         }
-      }, idx * 3200 + 2600);
+      }, idx * 3200 + 2600));
     });
 
     LOG_LINES.forEach(({ delay, text, color }) => {
-      setTimeout(() => setLogLines((prev) => [...prev, { text, color, id: delay }]), delay);
+      timerRefs.current.push(
+        setTimeout(() => setLogLines((prev) => [...prev, { text, color, id: `run-${run}-${delay}` }]), delay)
+      );
     });
   }
 
   function reset() {
+    clearTimers();
     triggerFlash();
     setRunning(false);
     setCompletedNodes([]);
