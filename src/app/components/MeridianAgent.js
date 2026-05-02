@@ -370,11 +370,11 @@ export default function MeridianAgent() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
+          model: "claude-sonnet-4-6",
           max_tokens: 1500,
           system: SYSTEM_PROMPT,
           messages: apiMsgs,
-          tools: [{ type: "web_search_20250305", name: "web_search" }],
+          tools: [{ type: "web_search_20260209", name: "web_search" }],
         }),
       });
 

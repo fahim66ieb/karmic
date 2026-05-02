@@ -105,6 +105,6 @@ Connect your GitHub repo at [pages.cloudflare.com](https://pages.cloudflare.com)
 
 - **System prompt**: Edit `SYSTEM_PROMPT` in `src/app/components/MeridianAgent.js`
 - **Research modes**: Edit the `RESEARCH_MODES` array
-- **Model**: Change `claude-sonnet-4-20250514` in the same file
+- **Model**: Change `claude-sonnet-4-6` in the same file
 - **Web search**: Remove the `tools` array in the fetch call to disable it
  
