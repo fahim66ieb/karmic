@@ -1,12 +1,61 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { DollarSign, Clock, TrendingUp, Users } from "lucide-react";
 import Sidebar from "./Sidebar";
 import { PILLARS_DATA } from "../lib/pillars";
 
 const LIME = "#deff9a";
+
+const KPI_CARDS = [
+  { icon: DollarSign, label: "Lead Tax Eliminated",  value: "$100M+",  delta: "Drive ID unification",   sub: "Broken identity costs this annually in repurchased media",              positive: true },
+  { icon: Clock,      label: "Target Deal Velocity", value: "≤45 min", delta: "↓ from 3 hours",         sub: "Carvana & CarMax have set 45 min as consumer baseline",                positive: true },
+  { icon: TrendingUp, label: "Program ROI Target",   value: "7.1×",    delta: "$232M on $32.5M",        sub: "18-month payback · Bear case: 5.1× at 28-month payback",               positive: true },
+  { icon: Users,      label: "Alpha Lighthouse NPS", value: "85+",     delta: "Up from mid-50s",        sub: "5 stores · Drive ID unified · Deal state persistence: 100%",           positive: true },
+];
+
+const FAILURE_MODES = [
+  { stat: "$100M+",  label: "Identity Silos & Lead Tax",    desc: "Fragmented DMS prevents unified household view. EagleDealer re-purchases its own customers annually through paid media — a direct consequence of broken Drive ID resolution." },
+  { stat: "3 Hours", label: "Friction Lag",                  desc: "Manual deal desks drive 3-hour average transaction times. Carvana and CarMax have established ≤45 minutes as the consumer baseline. Every hour above that destroys NPS and conversion." },
+  { stat: "0%",      label: "Omnichannel Deal Continuity",   desc: "Deals restart from zero when customers move from digital to physical. Form completion fell 18% in Q4 2025. The Deal State dies at the dealership door." },
+];
+
+function KPICard({ icon: Icon, label, value, delta, sub, positive, index }) {
+  const [flash, setFlash] = useState(false);
+  useEffect(() => {
+    const t  = setTimeout(() => setFlash(true),  index * 180);
+    const t2 = setTimeout(() => setFlash(false), index * 180 + 300);
+    return () => { clearTimeout(t); clearTimeout(t2); };
+  }, [index]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.1, duration: 0.3 }}
+      className="rounded-lg p-5"
+      style={{
+        background: flash ? "#deff9a08" : "#0a0a0a",
+        border: `1px solid ${flash ? "#deff9a44" : "#deff9a18"}`,
+        transition: "border-color 0.15s, background 0.15s",
+      }}
+    >
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center justify-center w-9 h-9 rounded" style={{ background: "#deff9a14", color: LIME }}>
+          <Icon size={18} />
+        </div>
+        <span className="text-xs font-semibold px-2 py-0.5 rounded" style={{ background: positive ? "#deff9a18" : "#ff444418", color: positive ? LIME : "#ff7777" }}>
+          {delta}
+        </span>
+      </div>
+      <div className="text-2xl font-bold tracking-tight mb-1" style={{ color: "#fff", fontFamily: "'Courier New', monospace" }}>{value}</div>
+      <div className="text-xs uppercase tracking-widest mb-2" style={{ color: "#ffffff55" }}>{label}</div>
+      <div className="text-xs leading-relaxed" style={{ color: "#ffffff33" }}>{sub}</div>
+    </motion.div>
+  );
+}
 
 const CAT_COLORS = {
   TRANSACTIONAL: LIME,
@@ -62,6 +111,34 @@ export default function UseCasesIndex() {
               Click any pillar for full detail: overview, how it works, KPIs, and implementation phases.
             </p>
           </div>
+
+          {/* Transformation Targets */}
+          <section>
+            <div className="text-xs uppercase tracking-widest mb-4" style={{ color: "#ffffff33" }}>
+              TRANSFORMATION TARGETS
+            </div>
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {KPI_CARDS.map((card, i) => (
+                <KPICard key={card.label} {...card} index={i} />
+              ))}
+            </div>
+          </section>
+
+          {/* Digital Ceiling — 3 Structural Failure Modes */}
+          <section>
+            <div className="text-xs uppercase tracking-widest mb-4" style={{ color: "#ffffff33" }}>
+              THE DIGITAL CEILING — 3 STRUCTURAL FAILURE MODES
+            </div>
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+              {FAILURE_MODES.map((f) => (
+                <div key={f.label} className="rounded-lg p-4" style={{ background: "#0a0a0a", border: "1px solid #ff444422" }}>
+                  <div className="text-2xl font-bold mb-1" style={{ color: "#ff7777", fontFamily: "'Courier New', monospace" }}>{f.stat}</div>
+                  <div className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "#ff7777aa" }}>{f.label}</div>
+                  <div className="text-xs leading-relaxed" style={{ color: "#ffffff44" }}>{f.desc}</div>
+                </div>
+              ))}
+            </div>
+          </section>
 
           {CATEGORIES.map((cat) => (
             <section key={cat}>
