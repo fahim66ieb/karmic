@@ -53,11 +53,20 @@ export default function PillarDetail({ pillar }) {
         >
           <Link
             href="/use-cases"
-            className="inline-flex items-center gap-1.5 text-xs mb-3 transition-colors"
-            style={{ color: "#ffffff44", textDecoration: "none" }}
+            className="inline-flex items-center gap-1.5 text-xs mb-3"
+            style={{
+              color: LIME,
+              background: `${LIME}12`,
+              border: `1px solid ${LIME}55`,
+              textDecoration: "none",
+              padding: "5px 12px",
+              borderRadius: 4,
+            }}
             onClick={triggerHaptic}
+            onMouseEnter={(e) => { e.currentTarget.style.background = `${LIME}22`; e.currentTarget.style.borderColor = `${LIME}99`; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = `${LIME}12`; e.currentTarget.style.borderColor = `${LIME}55`; }}
           >
-            <ArrowLeft size={11} /> BACK TO 20 PILLARS
+            <ArrowLeft size={11} /> AI PORTFOLIO
           </Link>
           <div className="flex items-start justify-between">
             <div>
@@ -249,6 +258,28 @@ export default function PillarDetail({ pillar }) {
               )}
             </motion.div>
           </AnimatePresence>
+
+          {/* Bottom back */}
+          <div className="mt-10 max-w-3xl">
+            <Link
+              href="/use-cases"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-widest"
+              style={{
+                color: LIME,
+                background: `${LIME}12`,
+                border: `1px solid ${LIME}55`,
+                textDecoration: "none",
+                padding: "10px 20px",
+                borderRadius: 4,
+              }}
+              onClick={triggerHaptic}
+              onMouseEnter={(e) => { e.currentTarget.style.background = `${LIME}22`; e.currentTarget.style.borderColor = `${LIME}99`; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = `${LIME}12`; e.currentTarget.style.borderColor = `${LIME}55`; }}
+            >
+              <ArrowLeft size={12} />
+              Back to AI Portfolio
+            </Link>
+          </div>
         </div>
       </main>
     </div>
