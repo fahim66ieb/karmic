@@ -5,6 +5,7 @@ import DealProgress from "@/components/deal-jacket/DealProgress";
 import VehicleSelection from "@/components/deal-jacket/steps/VehicleSelection";
 import TradeInAppraiser from "@/components/deal-jacket/steps/TradeInAppraiser";
 import FinanceCalculator from "@/components/deal-jacket/steps/FinanceCalculator";
+import FIProducts from "@/components/deal-jacket/steps/FIProducts";
 
 const GOLD = "#e8c87a";
 
@@ -104,7 +105,9 @@ export default function DealJacketPage() {
 
           {status === "finance" && <FinanceCalculator />}
 
-          {status !== "discovery" && status !== "trade_in" && status !== "finance" && (
+          {status === "fi_products" && <FIProducts />}
+
+          {status !== "discovery" && status !== "trade_in" && status !== "finance" && status !== "fi_products" && (
             <div
               style={{
                 display: "flex",
