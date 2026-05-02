@@ -186,7 +186,7 @@ export default function PegasusDashboard() {
         >
           <div>
             <div className="text-xs uppercase tracking-widest mb-0.5" style={{ color: "#deff9a66" }}>
-              PROJECT PEGASUS · AUTONATION
+              PROJECT PEGASUS · EAGLEDEALER
             </div>
             <div className="text-lg font-bold tracking-wide" style={{ color: "#fff" }}>
               COGNITIVE COMMAND CENTER
@@ -208,7 +208,7 @@ export default function PegasusDashboard() {
               EXECUTIVE MANDATE
             </div>
             <p className="text-sm leading-relaxed" style={{ color: "#ffffffcc" }}>
-              AutoNation's technology must transform the enterprise from a transaction-processing dealership group into{" "}
+              EagleDealer's technology must transform the enterprise from a transaction-processing dealership group into{" "}
               <span style={{ color: LIME }}>America's trusted household mobility platform</span> — combining physical
               density with digital fluency and the relationship depth of a lifetime partner.
             </p>
@@ -240,7 +240,7 @@ export default function PegasusDashboard() {
             </div>
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
               {[
-                { stat: "$100M+", label: "Identity Silos & Lead Tax", desc: "Fragmented DMS prevents unified household view. AutoNation re-purchases its own customers annually through paid media — a direct consequence of broken Drive ID resolution." },
+                { stat: "$100M+", label: "Identity Silos & Lead Tax", desc: "Fragmented DMS prevents unified household view. EagleDealer re-purchases its own customers annually through paid media — a direct consequence of broken Drive ID resolution." },
                 { stat: "3 Hours", label: "Friction Lag", desc: "Manual deal desks drive 3-hour average transaction times. Carvana and CarMax have established ≤45 minutes as the consumer baseline. Every hour above that destroys NPS and conversion." },
                 { stat: "0%", label: "Omnichannel Deal Continuity", desc: "Deals restart from zero when customers move from digital to physical. Form completion fell 18% in Q4 2025. The Deal State dies at the dealership door." },
               ].map((f) => (
@@ -289,7 +289,7 @@ export default function PegasusDashboard() {
               >
                 <div className="w-1.5 h-1.5 rounded-full" style={{ background: LIME }} />
                 <span className="text-xs" style={{ color: "#deff9a77" }}>
-                  pegasus-brain.stream · autonation-platform · real-time
+                  pegasus-brain.stream · eagledealer-platform · real-time
                 </span>
               </div>
 

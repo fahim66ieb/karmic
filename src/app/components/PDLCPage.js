@@ -156,7 +156,7 @@ export default function PDLCPage() {
             <p className="text-sm leading-relaxed" style={{ color: "#ffffffcc" }}>
               Replacing human-bottlenecked sprints with{" "}
               <span style={{ color: LIME }}>1 Squad Architect = 15 Developers</span>. Continuous release. No sprints.
-              Imperative 2 (product-led teams) runs on this infrastructure — enabling the product team cadence AutoNation
+              Imperative 2 (product-led teams) runs on this infrastructure — enabling the product team cadence EagleDealer
               needs to Transform While We Perform.
             </p>
           </div>
@@ -291,7 +291,7 @@ export default function PDLCPage() {
                 >
                   <div className="w-1.5 h-1.5 rounded-full" style={{ background: running ? LIME : "#ffffff33" }} />
                   <span className="text-xs" style={{ color: "#deff9a66" }}>
-                    agentic-pdlc · deal-jacket-api-v2.4 · autonation-platform
+                    agentic-pdlc · deal-jacket-api-v2.4 · eagledealer-platform
                   </span>
                 </div>
                 <div className="p-4 max-h-72 overflow-y-auto space-y-1">

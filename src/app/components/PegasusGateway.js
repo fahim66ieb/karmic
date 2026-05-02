@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const CORRECT_PASSWORD = "PEGASUS_BOARD_2026";
 
 const BOOT_LINES = [
-  "AUTONATION TECHNOLOGY STRATEGY 2026–2029",
+  "EAGLEDEALER TECHNOLOGY STRATEGY 2026–2029",
   "CIO Strategic Manifesto | Full-Stack Transformation",
   "Building on Project Pegasus — April 2026",
   "Initializing unified data foundation...",
@@ -98,7 +98,7 @@ export default function PegasusGateway() {
             ◈ PEGASUS
           </div>
           <div className="mt-1 text-xs tracking-widest uppercase" style={{ color: "#ffffff44", letterSpacing: "0.3em" }}>
-            AUTONATION · TECHNOLOGY STRATEGY 2026–2029
+            EAGLEDEALER · TECHNOLOGY STRATEGY 2026–2029
           </div>
         </div>
 
@@ -113,7 +113,7 @@ export default function PegasusGateway() {
             <div className="w-2.5 h-2.5 rounded-full" style={{ background: "#febc2e" }} />
             <div className="w-2.5 h-2.5 rounded-full" style={{ background: "#28c840" }} />
             <span className="ml-2 text-xs uppercase tracking-widest" style={{ color: "#ffffff33" }}>
-              secure-shell — board@autonation-pegasus
+              secure-shell — board@eagledealer-pegasus
             </span>
           </div>
 
@@ -180,7 +180,7 @@ export default function PegasusGateway() {
                 )}
 
                 <div className="mt-4 text-xs" style={{ color: "#ffffff22" }}>
-                  STRICTLY CONFIDENTIAL · AutoNation Technology Strategy 2026–2029 · CIO Strategic Manifesto
+                  STRICTLY CONFIDENTIAL · EagleDealer Technology Strategy 2026–2029 · CIO Strategic Manifesto
                 </div>
               </motion.div>
             )}

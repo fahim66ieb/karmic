@@ -21,7 +21,7 @@ const TEXT_DIM   = "#4E6070";
 // ─── F&I marketing names (mirrors FIProducts step) ───────────────────────────
 
 const FI_MARKETING: Record<FIProductId, { name: string; price: number; color: string }> = {
-  extended_warranty: { name: "AutoNation Guard",              price: 2400, color: GOLD       },
+  extended_warranty: { name: "EagleDealer Guard",              price: 2400, color: GOLD       },
   gap:               { name: "Loan/Lease Payoff Protection",  price: 695,  color: "#7dd3fc"  },
   paint_protection:  { name: "Interior & Exterior Shield",    price: 899,  color: "#6ee7b7"  },
   tire_wheel:        { name: "Road Hazard Coverage",          price: 499,  color: "#c4b5fd"  },

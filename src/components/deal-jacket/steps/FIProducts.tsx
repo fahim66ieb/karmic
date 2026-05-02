@@ -31,7 +31,7 @@ interface ProductMeta {
 const PRODUCTS_META: ProductMeta[] = [
   {
     id: "extended_warranty",
-    marketingName: "AutoNation Guard",
+    marketingName: "EagleDealer Guard",
     category: "EXTENDED WARRANTY",
     displayPrice: 2400,
     badge: "MOST POPULAR",
