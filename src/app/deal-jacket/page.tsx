@@ -2,21 +2,24 @@
 
 import { useDealJacketStore } from "@/store/dealJacketStore";
 import DealProgress from "@/components/deal-jacket/DealProgress";
+import VehicleSelection from "@/components/deal-jacket/steps/VehicleSelection";
 
 const GOLD = "#e8c87a";
 
 export default function DealJacketPage() {
-  const { dealId, status, isStateful, customer, vehicle, resetDeal } =
-    useDealJacketStore();
+  const { dealId, status, isStateful, resetDeal } = useDealJacketStore();
 
   return (
     <div
       className="min-h-screen pb-20"
       style={{ background: "#0a0c10", fontFamily: "'Courier New', Courier, monospace" }}
     >
-      {/* Top nav — matches existing Meridian nav style */}
+      {/* Nav */}
       <div
         style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 30,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -69,85 +72,60 @@ export default function DealJacketPage() {
         </button>
       </div>
 
-      {/* Page body */}
-      <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 24px" }}>
-
-        {/* Progress bar */}
+      {/* Body */}
+      <div style={{ maxWidth: 1040, margin: "0 auto", padding: "36px 24px" }}>
+        {/* Progress */}
         <div
           style={{
             background: "#0e1117",
             border: "1px solid rgba(255,255,255,0.07)",
             borderRadius: 8,
-            padding: "24px 28px",
+            padding: "22px 28px",
             marginBottom: 32,
           }}
         >
-          <DealProgress
-            currentStatus={status}
-            dealId={dealId}
-            isStateful={isStateful}
-          />
+          <DealProgress currentStatus={status} dealId={dealId} isStateful={isStateful} />
         </div>
 
-        {/* Scaffold placeholder — step content goes here */}
+        {/* Step content */}
         <div
           style={{
             background: "#0e1117",
             border: "1px solid rgba(255,255,255,0.07)",
             borderRadius: 8,
-            padding: 40,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            minHeight: 280,
-            gap: 12,
+            padding: "32px 28px",
           }}
         >
-          <div style={{ color: `${GOLD}44`, fontSize: 32 }}>◈</div>
-          <div
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: "0.2em",
-              color: `${GOLD}88`,
-              textTransform: "uppercase",
-            }}
-          >
-            {status.replace("_", " ")} STEP
-          </div>
-          <div style={{ fontSize: 12, color: "#ffffff33", textAlign: "center", maxWidth: 320 }}>
-            Step content will be built here. Store and progress bar are wired.
-          </div>
+          {status === "discovery" && <VehicleSelection />}
 
-          {/* Debug panel — shows live store state */}
-          <div
-            style={{
-              marginTop: 24,
-              background: "#060810",
-              border: "1px solid rgba(255,255,255,0.06)",
-              borderRadius: 6,
-              padding: "16px 20px",
-              width: "100%",
-              maxWidth: 480,
-            }}
-          >
-            <div style={{ fontSize: 9, color: `${GOLD}66`, letterSpacing: "0.15em", marginBottom: 10 }}>
-              LIVE STORE STATE
-            </div>
-            <pre
+          {status !== "discovery" && (
+            <div
               style={{
-                fontSize: 11,
-                color: "#ffffff55",
-                margin: 0,
-                whiteSpace: "pre-wrap",
-                wordBreak: "break-all",
-                lineHeight: 1.7,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: 220,
+                gap: 10,
               }}
             >
-              {JSON.stringify({ dealId, status, isStateful, customer: customer?.name ?? null, vehicle: vehicle?.model ?? null }, null, 2)}
-            </pre>
-          </div>
+              <div style={{ color: `${GOLD}44`, fontSize: 28 }}>◈</div>
+              <div
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: "0.2em",
+                  color: `${GOLD}88`,
+                  textTransform: "uppercase",
+                }}
+              >
+                {status.replace("_", " ")}
+              </div>
+              <div style={{ fontSize: 11, color: "#ffffff33" }}>
+                This step is coming next.
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
