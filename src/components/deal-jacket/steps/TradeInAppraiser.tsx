@@ -183,7 +183,7 @@ function BreakdownRow({
         borderBottom: "1px solid rgba(255,255,255,0.05)",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 7, color: "#ffffff66", fontSize: 11 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 7, color: "#8096AD", fontSize: 11 }}>
         {icon}
         {label}
       </div>
@@ -268,7 +268,7 @@ export default function TradeInAppraiser() {
         <div style={{ fontSize: 20, fontWeight: 700, color: "#f0ead6", letterSpacing: "0.06em" }}>
           TRADE-IN APPRAISAL
         </div>
-        <div style={{ fontSize: 11, color: "#ffffff44", marginTop: 5 }}>
+        <div style={{ fontSize: 11, color: "#4E6070", marginTop: 5 }}>
           Get a bindable cash offer in under 2 minutes. No obligation.
           {vehicle && (
             <span style={{ color: `${GOLD}77`, marginLeft: 8 }}>
@@ -278,10 +278,12 @@ export default function TradeInAppraiser() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "start" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
         {/* ── LEFT: Form ─────────────────────────────────────────────────── */}
         <div
           style={{
+            flex: "1 1 300px",
+            minWidth: 0,
             background: BG_CARD,
             border: `1px solid ${BORDER_DIM}`,
             borderRadius: 8,
@@ -335,7 +337,7 @@ export default function TradeInAppraiser() {
               type="text"
             />
             {mileage && (
-              <div style={{ fontSize: 9, color: "#ffffff33", marginTop: 5 }}>
+              <div style={{ fontSize: 9, color: "#4E6070", marginTop: 5 }}>
                 {Number(mileage).toLocaleString()} miles
               </div>
             )}
@@ -386,10 +388,10 @@ export default function TradeInAppraiser() {
                       )}
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, fontWeight: active ? 700 : 400, color: active ? GOLD : "#ffffff88", letterSpacing: "0.04em" }}>
+                      <div style={{ fontSize: 11, fontWeight: active ? 700 : 400, color: active ? GOLD : "#8096AD", letterSpacing: "0.04em" }}>
                         {c.label}
                       </div>
-                      <div style={{ fontSize: 10, color: "#ffffff33", marginTop: 2, letterSpacing: "0.02em" }}>
+                      <div style={{ fontSize: 10, color: "#4E6070", marginTop: 2, letterSpacing: "0.02em" }}>
                         {c.desc}
                       </div>
                     </div>
@@ -434,14 +436,14 @@ export default function TradeInAppraiser() {
           </button>
 
           {!formComplete && !loading && (
-            <div style={{ textAlign: "center", fontSize: 10, color: "#ffffff22", marginTop: -8 }}>
+            <div style={{ textAlign: "center", fontSize: 10, color: "#4E6070", marginTop: -8 }}>
               Complete all fields to get your offer
             </div>
           )}
         </div>
 
         {/* ── RIGHT: Result / idle state ─────────────────────────────────── */}
-        <div>
+        <div style={{ flex: "1 1 280px", minWidth: 0 }}>
           <AnimatePresence mode="wait">
             {/* Loading skeleton */}
             {loading && (
@@ -531,7 +533,7 @@ export default function TradeInAppraiser() {
                       BINDABLE OFFER — VALID 7 DAYS
                     </span>
                   </div>
-                  <div style={{ fontSize: 9, color: "#ffffff33", marginTop: 8 }}>
+                  <div style={{ fontSize: 9, color: "#4E6070", marginTop: 8 }}>
                     {year} {make} {model} · {Number(mileage).toLocaleString()} mi · {condition.charAt(0).toUpperCase() + condition.slice(1)}
                     <span style={{ marginLeft: 8 }}>
                       · Appraised in {(breakdown.elapsedMs / 1000).toFixed(1)}s
@@ -541,7 +543,7 @@ export default function TradeInAppraiser() {
 
                 {/* Breakdown */}
                 <div style={{ padding: "16px 24px" }}>
-                  <div style={{ fontSize: 9, color: "#ffffff33", letterSpacing: "0.15em", marginBottom: 4 }}>
+                  <div style={{ fontSize: 9, color: "#4E6070", letterSpacing: "0.15em", marginBottom: 4 }}>
                     OFFER BREAKDOWN
                   </div>
                   <BreakdownRow
@@ -569,7 +571,7 @@ export default function TradeInAppraiser() {
                       marginTop: 4,
                     }}
                   >
-                    <span style={{ fontSize: 11, color: "#ffffff88", fontWeight: 700, letterSpacing: "0.06em" }}>
+                    <span style={{ fontSize: 11, color: "#8096AD", fontWeight: 700, letterSpacing: "0.06em" }}>
                       BINDABLE OFFER
                     </span>
                     <span style={{ fontSize: 18, fontWeight: 700, color: GOLD }}>
@@ -639,7 +641,7 @@ export default function TradeInAppraiser() {
                 }}
               >
                 <div style={{ fontSize: 32, color: `${GOLD}22` }}>◈</div>
-                <div style={{ fontSize: 10, color: "#ffffff22", letterSpacing: "0.12em", textAlign: "center", maxWidth: 200 }}>
+                <div style={{ fontSize: 10, color: "#4E6070", letterSpacing: "0.12em", textAlign: "center", maxWidth: 200 }}>
                   Complete the form to receive your AI-generated bindable offer.
                 </div>
                 <div
@@ -650,7 +652,7 @@ export default function TradeInAppraiser() {
                     background: "rgba(255,255,255,0.03)",
                     border: "1px solid rgba(255,255,255,0.05)",
                     fontSize: 10,
-                    color: "#ffffff22",
+                    color: "#4E6070",
                     letterSpacing: "0.06em",
                     textAlign: "center",
                   }}
@@ -670,7 +672,7 @@ export default function TradeInAppraiser() {
           style={{
             background: "transparent",
             border: "none",
-            color: "#ffffff33",
+            color: "#4E6070",
             fontSize: 11,
             fontFamily: "inherit",
             letterSpacing: "0.06em",
@@ -684,7 +686,7 @@ export default function TradeInAppraiser() {
           Skip — No Trade-In
           <ChevronRight size={13} />
         </button>
-        <div style={{ fontSize: 10, color: "#ffffff22", letterSpacing: "0.04em" }}>
+        <div style={{ fontSize: 10, color: "#4E6070", letterSpacing: "0.04em" }}>
           You can add a trade-in at the dealership too.
         </div>
       </div>
@@ -702,7 +704,7 @@ function LoadingStep({ label, delay }: { label: string; delay: number }) {
       transition={{ delay, duration: 0.3 }}
       style={{
         fontSize: 10,
-        color: "#ffffff44",
+        color: "#4E6070",
         letterSpacing: "0.04em",
         marginTop: 7,
         display: "flex",

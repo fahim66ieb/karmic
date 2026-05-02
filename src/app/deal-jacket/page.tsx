@@ -17,6 +17,51 @@ import DealReview from "@/components/deal-jacket/steps/DealReview";
 
 const GOLD = "#e8c87a";
 
+// ─── Trust Signals bar ────────────────────────────────────────────────────────
+
+function TrustSignals() {
+  const items = [
+    { icon: "🔒", label: "256-bit Encrypted" },
+    { icon: "✓",  label: "No Obligation"     },
+    { icon: "⏱",  label: "Your Deal Saves Automatically" },
+  ];
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexWrap: "wrap",
+        gap: "8px 28px",
+        padding: "10px 20px",
+        marginBottom: 20,
+        background: "rgba(232,200,122,0.04)",
+        border: "1px solid rgba(232,200,122,0.10)",
+        borderRadius: 6,
+      }}
+    >
+      {items.map((item, i) => (
+        <span
+          key={i}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            fontSize: 10,
+            color: `${GOLD}99`,
+            letterSpacing: "0.06em",
+            fontFamily: "'Courier New', Courier, monospace",
+          }}
+        >
+          <span style={{ fontSize: 11 }}>{item.icon}</span>
+          {item.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 // ─── Floating deal summary ────────────────────────────────────────────────────
 
 function FloatingDealSummary() {
@@ -32,6 +77,7 @@ function FloatingDealSummary() {
 
   return (
     <div
+      className="dj-float"
       style={{
         position: "fixed",
         bottom: 48,
@@ -157,6 +203,23 @@ export default function DealJacketPage() {
       className="min-h-screen pb-20"
       style={{ background: "#0a0c10", fontFamily: "'Courier New', Courier, monospace" }}
     >
+      <style>{`
+        @media (max-width: 640px) {
+          .dj-float {
+            position: fixed !important;
+            bottom: 0 !important;
+            right: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+          }
+          .dj-float > button {
+            border-radius: 0 !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-bottom: none !important;
+          }
+        }
+      `}</style>
       {/* ── Sticky header ── */}
       <div
         style={{
@@ -262,11 +325,15 @@ export default function DealJacketPage() {
             border: "1px solid rgba(255,255,255,0.07)",
             borderRadius: 8,
             padding: "22px 28px",
-            marginBottom: 28,
+            marginBottom: 16,
+            boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
           }}
         >
           <DealProgress currentStatus={status} dealId={dealId} isStateful={isStateful} />
         </div>
+
+        {/* Trust signals */}
+        <TrustSignals />
 
         {/* Step content with transition */}
         <div
@@ -275,8 +342,8 @@ export default function DealJacketPage() {
             border: "1px solid rgba(255,255,255,0.07)",
             borderRadius: 8,
             padding: "32px 28px",
-            // Enforce minimum height so progress bar doesn't jump on short steps
             minHeight: 300,
+            boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
           }}
         >
           <AnimatePresence mode="wait">

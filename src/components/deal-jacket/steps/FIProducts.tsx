@@ -13,8 +13,8 @@ import type { FIProductId } from "@/types/deal-jacket";
 const GOLD = "#e8c87a";
 const BG_DEEP = "#080b0f";
 const BORDER_DIM = "rgba(255,255,255,0.07)";
-const TEXT_MID = "#ffffff88";
-const TEXT_DIM = "#ffffff44";
+const TEXT_MID = "#8096AD";
+const TEXT_DIM = "#4E6070";
 
 // ─── Product metadata (marketing layer) ──────────────────────────────────────
 
@@ -438,7 +438,7 @@ export default function FIProducts() {
         <div style={{ fontSize: 20, fontWeight: 700, color: "#f0ead6", letterSpacing: "0.06em" }}>
           PROTECTION PRODUCTS
         </div>
-        <div style={{ fontSize: 11, color: "#ffffff44", marginTop: 5, letterSpacing: "0.04em" }}>
+        <div style={{ fontSize: 11, color: TEXT_DIM, marginTop: 5, letterSpacing: "0.04em" }}>
           Add coverage to protect your investment.
         </div>
       </div>
