@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import Sidebar from "./Sidebar";
 
 const LIME = "#deff9a";
@@ -71,6 +73,121 @@ const TAG_COLORS = {
   PDLC: "#f9a8d4",
 };
 
+const TAG_DETAILS = {
+  IDENTITY: {
+    system: "Drive ID · Identity Resolution Engine",
+    pillarRef: "Foundation Layer · Prerequisite to all 20 Pillars",
+    description:
+      "Drive ID is EagleDealer's unified household identity graph. It resolves customer identity across every touchpoint — digital portal, DMS, service lane, F&I platform, and telematics — into a single persistent record. Without Drive ID, the enterprise repurchases its own customers through paid media, destroys NPS through repetitive re-entry, and loses deal continuity at the showroom door.",
+    whatHappened:
+      "An identity stitching event fired, linking a VIN and household profile across previously disconnected data sources. The record is now enriched and available for personalization across all downstream Pillars.",
+    metrics: [
+      { label: "Identity Match Rate", value: "94.2%" },
+      { label: "Annual Lead Tax Saved", value: "$100M+" },
+      { label: "Touchpoints Unified", value: "4" },
+      { label: "Households Resolved", value: "1.2M+" },
+    ],
+    status: "LIVE · Alpha Lighthouse",
+    link: null,
+  },
+  APPRAISAL: {
+    system: "CV Appraiser · AI Trade-In Valuation",
+    pillarRef: "Pillar 01 · Transactional",
+    description:
+      "The CV Appraiser eliminates the appraisal desk as a friction point. Using computer vision, market comp data, and condition scoring, it produces a bindable offer in under 5 minutes — matching Carvana's consumer benchmark. Every accepted offer writes directly into the Deal Jacket, preserving deal state with zero re-entry.",
+    whatHappened:
+      "A computer vision appraisal completed and a bindable offer was generated. The offer is held for 7 days and can be accepted into the Deal Jacket from any channel — online, showroom, or service lane.",
+    metrics: [
+      { label: "Avg. Appraisal Time", value: "4.1 min" },
+      { label: "Bindable Offer Accuracy", value: "93.1%" },
+      { label: "Appraisals This Hour", value: "12" },
+      { label: "Carvana Parity", value: "≤5 min ✓" },
+    ],
+    status: "LIVE · Alpha Lighthouse",
+    link: "/use-cases/appraiser",
+  },
+  DEAL: {
+    system: "Deal Jacket · Stateful Transaction Engine",
+    pillarRef: "Pillar 03 · Transactional",
+    description:
+      "The Deal Jacket is a persistent, omnichannel deal container. A customer who configures a deal online at 11pm can walk into any EagleDealer store the next morning and have their deal auto-loaded to an associate's tablet — zero re-entry, full continuity. Deal state spans vehicle selection, trade-in, financing, F&I products, and final review.",
+    whatHappened:
+      "A deal state persistence event fired. A digital deal was successfully handed off to the showroom, confirming that the omnichannel continuity layer is operating correctly at this location.",
+    metrics: [
+      { label: "Deal State Persistence", value: "100%" },
+      { label: "Avg. Close Time", value: "45 min" },
+      { label: "Legacy Baseline", value: "3 hr 14 min" },
+      { label: "Re-entry Events", value: "0" },
+    ],
+    status: "LIVE · Alpha Lighthouse",
+    link: "/deal-jacket",
+  },
+  "F&I": {
+    system: "Digital F&I Manager · Personalized Product Engine",
+    pillarRef: "Pillar 04 · Transactional",
+    description:
+      "The Digital F&I Manager uses Drive ID propensity models to surface the right protection products to the right customer at the right moment. Instead of a spray-and-pray menu presentation, each customer sees a ranked, personalized set of products with AI-generated rationale — driving attachment rates above 40% vs. a legacy baseline of 22%.",
+    whatHappened:
+      "A personalization event fired. The F&I engine read the customer's Drive ID profile, scored their propensity for each product category, and surfaced a ranked recommendation. The customer accepted, contributing to above-baseline penetration at this location.",
+    metrics: [
+      { label: "F&I Penetration Lift", value: "+19.4%" },
+      { label: "VSC Attach Rate", value: "38.2%" },
+      { label: "GAP Attach Rate", value: "41.7%" },
+      { label: "Per-Unit F&I Gross", value: "+$312" },
+    ],
+    status: "LIVE · Alpha Lighthouse",
+    link: "/use-cases/deal-jacket",
+  },
+  SERVICE: {
+    system: "Predictive Service · Telematics-Driven Retention",
+    pillarRef: "Pillar 05 · Lifecycle",
+    description:
+      "Predictive Service turns vehicle telematics into proactive service outreach. When OBD-II or OEM telematics data signals an upcoming maintenance need, the system auto-queues a personalized outreach via the customer's preferred channel — SMS, email, or in-app — and offers to auto-book an appointment. Lifetime service revenue per household is the primary KPI.",
+    whatHappened:
+      "A telematics threshold was crossed on a vehicle in the Lopez household fleet. The system generated a service outreach event, queued the appropriate message, and updated the household's service schedule in Drive ID.",
+    metrics: [
+      { label: "Telematics Coverage", value: "68% of fleet" },
+      { label: "Outreach Conversion", value: "34.1%" },
+      { label: "Avg. RO Revenue Lift", value: "+$180" },
+      { label: "Paper Intake Eliminated", value: "22 stores" },
+    ],
+    status: "PHASE 1 · Rollout",
+    link: null,
+  },
+  PRICING: {
+    system: "Predictive Yield · Inventory Pricing AI",
+    pillarRef: "Pillar 09 · Operational",
+    description:
+      "Predictive Yield monitors every unit's aging, regional demand signals, competitive pricing, and margin floor in real time. When a vehicle exceeds its target days-on-lot threshold, the engine generates a repricing recommendation — or executes it autonomously within approved guardrails — to accelerate turn and protect gross.",
+    whatHappened:
+      "A yield optimization event fired. The pricing engine identified aged inventory, computed an optimal price adjustment within approved guardrails, and pushed the update to the digital portal and DMS. Days-on-lot projection was revised downward.",
+    metrics: [
+      { label: "Units Repriced Today", value: "1,240" },
+      { label: "Avg. Days-on-Lot ↓", value: "−8 days" },
+      { label: "Gross Margin Preserved", value: "97.3%" },
+      { label: "Locations Active", value: "47" },
+    ],
+    status: "PHASE 1 · Rollout",
+    link: null,
+  },
+  PDLC: {
+    system: "Autonomous PDLC · AI-Native Engineering",
+    pillarRef: "Pillar 17 · Innovation",
+    description:
+      "The Agentic Product Development Lifecycle replaces manual code generation, QA, and deployment pipelines with an AI-native engineering loop. A Squad Architect defines the spec; autonomous agents synthesize code, run Self-Healing QA, execute Security Mesh SAST scans, and perform Zero-Touch blue/green deploys — all within a single orchestrated workflow.",
+    whatHappened:
+      "An autonomous engineering cycle completed. Code was synthesized from spec, all regression tests passed, no security vulnerabilities were introduced, and a canary deploy went live with no anomalies detected. Engineering throughput equivalent to 15 engineers was achieved by a 1-person team.",
+    metrics: [
+      { label: "Regression Tests / Run", value: "1,847" },
+      { label: "QA Execution Time", value: "4m 12s" },
+      { label: "Critical Vulns Found", value: "0" },
+      { label: "Deploy Uptime", value: "99.97%" },
+    ],
+    status: "PHASE 2 · Pilot",
+    link: null,
+  },
+};
+
 function randomFeedEntry() {
   const bucket = FEED_POOL[Math.floor(Math.random() * FEED_POOL.length)];
   const msg = bucket.msgs[Math.floor(Math.random() * bucket.msgs.length)];
@@ -79,9 +196,153 @@ function randomFeedEntry() {
   return { id: `${Date.now()}-${Math.random()}`, ts, msg, tag: bucket.tag };
 }
 
+function EventDetail({ event, onBack }) {
+  const color = TAG_COLORS[event.tag] || "#fff";
+  const detail = TAG_DETAILS[event.tag];
+
+  return (
+    <motion.div
+      key="detail"
+      initial={{ opacity: 0, x: 24 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 24 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="flex-1 overflow-y-auto pb-16"
+    >
+      {/* Detail header */}
+      <div
+        className="sticky top-0 z-10 px-8 py-4 flex items-center gap-4"
+        style={{ background: "rgba(0,0,0,0.95)", borderBottom: "1px solid #ffffff0e" }}
+      >
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-xs uppercase tracking-widest transition-colors"
+          style={{ color: "#ffffff44", background: "none", border: "none", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: 0 }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = LIME)}
+          onMouseLeave={(e) => (e.currentTarget.style.color = "#ffffff44")}
+        >
+          <ArrowLeft size={12} />
+          Back to Feed
+        </button>
+        <span style={{ color: "#ffffff14" }}>·</span>
+        <span
+          className="text-xs px-1.5 py-0.5 rounded font-bold uppercase"
+          style={{ background: color + "18", color, letterSpacing: "0.08em", fontSize: "9px" }}
+        >
+          {event.tag}
+        </span>
+        <span className="text-xs" style={{ color: "#ffffff33" }}>{event.ts}</span>
+      </div>
+
+      <div className="px-8 py-6 space-y-6" style={{ maxWidth: 760 }}>
+        {/* Event message */}
+        <div
+          className="rounded-lg p-5"
+          style={{ background: color + "08", border: `1px solid ${color}22` }}
+        >
+          <div className="text-xs uppercase tracking-widest mb-2" style={{ color: color + "88" }}>
+            EVENT LOG
+          </div>
+          <p className="text-sm leading-relaxed" style={{ color: "#ffffffcc", fontFamily: "'Courier New', monospace" }}>
+            {event.msg}
+          </p>
+        </div>
+
+        {/* System + pillar ref */}
+        <div>
+          <div className="text-lg font-bold tracking-wide mb-1" style={{ color: "#fff" }}>
+            {detail.system}
+          </div>
+          <div className="text-xs uppercase tracking-widest" style={{ color: color + "99" }}>
+            {detail.pillarRef}
+          </div>
+        </div>
+
+        {/* What happened */}
+        <div className="rounded-lg p-5" style={{ background: "#0a0a0a", border: "1px solid #ffffff0e" }}>
+          <div className="text-xs uppercase tracking-widest mb-3" style={{ color: "#ffffff33" }}>
+            WHAT HAPPENED
+          </div>
+          <p className="text-sm leading-relaxed" style={{ color: "#ffffffaa" }}>
+            {detail.whatHappened}
+          </p>
+        </div>
+
+        {/* System description */}
+        <div className="rounded-lg p-5" style={{ background: "#0a0a0a", border: "1px solid #ffffff0e" }}>
+          <div className="text-xs uppercase tracking-widest mb-3" style={{ color: "#ffffff33" }}>
+            SYSTEM OVERVIEW
+          </div>
+          <p className="text-sm leading-relaxed" style={{ color: "#ffffffaa" }}>
+            {detail.description}
+          </p>
+        </div>
+
+        {/* Metrics */}
+        <div>
+          <div className="text-xs uppercase tracking-widest mb-3" style={{ color: "#ffffff33" }}>
+            KEY METRICS
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {detail.metrics.map((m) => (
+              <div
+                key={m.label}
+                className="rounded-lg p-4"
+                style={{ background: "#0a0a0a", border: `1px solid ${color}18` }}
+              >
+                <div className="text-xl font-bold mb-1" style={{ color, fontFamily: "'Courier New', monospace" }}>
+                  {m.value}
+                </div>
+                <div className="text-xs uppercase tracking-wider leading-snug" style={{ color: "#ffffff44", fontSize: "9px" }}>
+                  {m.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Status + link row */}
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div
+            className="text-xs px-3 py-1.5 rounded uppercase tracking-widest"
+            style={{ background: color + "14", color, border: `1px solid ${color}33` }}
+          >
+            {detail.status}
+          </div>
+          {detail.link && (
+            <Link
+              href={detail.link}
+              className="flex items-center gap-2 text-xs uppercase tracking-widest transition-colors"
+              style={{ color: "#ffffff44", textDecoration: "none" }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = color)}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "#ffffff44")}
+            >
+              Open Pillar Detail
+              <ExternalLink size={11} />
+            </Link>
+          )}
+        </div>
+
+        {/* Back button (bottom) */}
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-xs uppercase tracking-widest mt-4 transition-colors"
+          style={{ color: "#ffffff33", background: "none", border: "1px solid #ffffff0e", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "8px 16px", borderRadius: 4 }}
+          onMouseEnter={(e) => { e.currentTarget.style.borderColor = LIME + "44"; e.currentTarget.style.color = LIME; }}
+          onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#ffffff0e"; e.currentTarget.style.color = "#ffffff33"; }}
+        >
+          <ArrowLeft size={12} />
+          Back to Command Center
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function PegasusDashboard() {
   const [feed, setFeed] = useState(BRAIN_FEED_INITIAL);
   const [feedFlash, setFeedFlash] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -98,114 +359,143 @@ export default function PegasusDashboard() {
   return (
     <div className="flex h-screen" style={{ background: "#000", fontFamily: "'Courier New', monospace" }}>
       <Sidebar />
-      <main className="flex-1 overflow-y-auto pb-16">
-        {/* Header */}
-        <div
-          className="sticky top-0 z-10 px-8 py-4 flex items-center justify-between"
-          style={{ background: "rgba(0,0,0,0.9)", borderBottom: "1px solid #deff9a14" }}
-        >
-          <div>
-            <div className="text-xs uppercase tracking-widest mb-0.5" style={{ color: "#deff9a66" }}>
-              PROJECT PEGASUS · EAGLEDEALER
-            </div>
-            <div className="text-lg font-bold tracking-wide" style={{ color: "#fff" }}>
-              COGNITIVE COMMAND CENTER
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full pulse-lime" style={{ background: LIME }} />
-            <span className="text-xs uppercase tracking-widest" style={{ color: LIME }}>LIVE</span>
-          </div>
-        </div>
 
-        <div className="px-8 py-6 space-y-8">
-          {/* Strategy headline */}
-          <div
-            className="rounded-lg px-5 py-4"
-            style={{ background: "#deff9a08", border: "1px solid #deff9a22" }}
+      <AnimatePresence mode="wait">
+        {selectedEvent ? (
+          <EventDetail key="detail" event={selectedEvent} onBack={() => setSelectedEvent(null)} />
+        ) : (
+          <motion.main
+            key="feed"
+            initial={{ opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -16 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="flex-1 overflow-y-auto pb-16"
           >
-            <div className="text-xs uppercase tracking-widest mb-1" style={{ color: "#deff9a88" }}>
-              EXECUTIVE MANDATE
-            </div>
-            <p className="text-sm leading-relaxed" style={{ color: "#ffffffcc" }}>
-              EagleDealer's technology must transform the enterprise from a transaction-processing dealership group into{" "}
-              <span style={{ color: LIME }}>America's trusted household mobility platform</span> — combining physical
-              density with digital fluency and the relationship depth of a lifetime partner.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-4 text-xs" style={{ color: "#ffffff55" }}>
-              <span>300 Rooftops → Digital Fulfillment Nodes</span>
-              <span>·</span>
-              <span>Retailer 8× → Platform 15× Valuation</span>
-              <span>·</span>
-              <span>$150K+ Household CLV Target</span>
-            </div>
-          </div>
-
-          {/* Brain Feed */}
-          <section>
-            <div className="flex items-center justify-between mb-4">
-              <div className="text-xs uppercase tracking-widest" style={{ color: "#ffffff33" }}>
-                LIVE BRAIN FEED — DRIVE ID + AI AGENT EVENT STREAM
+            {/* Header */}
+            <div
+              className="sticky top-0 z-10 px-8 py-4 flex items-center justify-between"
+              style={{ background: "rgba(0,0,0,0.9)", borderBottom: "1px solid #deff9a14" }}
+            >
+              <div>
+                <div className="text-xs uppercase tracking-widest mb-0.5" style={{ color: "#deff9a66" }}>
+                  PROJECT PEGASUS · EAGLEDEALER
+                </div>
+                <div className="text-lg font-bold tracking-wide" style={{ color: "#fff" }}>
+                  COGNITIVE COMMAND CENTER
+                </div>
               </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full pulse-lime" style={{ background: LIME }} />
+                <span className="text-xs uppercase tracking-widest" style={{ color: LIME }}>LIVE</span>
+              </div>
+            </div>
+
+            <div className="px-8 py-6 space-y-8">
+              {/* Strategy headline */}
               <div
-                className="text-xs px-2 py-0.5 rounded"
-                style={{
-                  background: feedFlash ? "#deff9a22" : "#deff9a0a",
-                  color: LIME,
-                  border: "1px solid #deff9a33",
-                  transition: "background 0.12s",
-                }}
+                className="rounded-lg px-5 py-4"
+                style={{ background: "#deff9a08", border: "1px solid #deff9a22" }}
               >
-                {feed.length} EVENTS
-              </div>
-            </div>
-
-            <div className="rounded-lg overflow-hidden" style={{ border: "1px solid #deff9a18", background: "#050505" }}>
-              <div
-                className="flex items-center gap-2 px-4 py-2"
-                style={{ background: "#0a0a0a", borderBottom: "1px solid #deff9a14" }}
-              >
-                <div className="w-1.5 h-1.5 rounded-full" style={{ background: LIME }} />
-                <span className="text-xs" style={{ color: "#deff9a77" }}>
-                  pegasus-brain.stream · eagledealer-platform · real-time
-                </span>
+                <div className="text-xs uppercase tracking-widest mb-1" style={{ color: "#deff9a88" }}>
+                  EXECUTIVE MANDATE
+                </div>
+                <p className="text-sm leading-relaxed" style={{ color: "#ffffffcc" }}>
+                  EagleDealer's technology must transform the enterprise from a transaction-processing dealership group into{" "}
+                  <span style={{ color: LIME }}>America's trusted household mobility platform</span> — combining physical
+                  density with digital fluency and the relationship depth of a lifetime partner.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-4 text-xs" style={{ color: "#ffffff55" }}>
+                  <span>300 Rooftops → Digital Fulfillment Nodes</span>
+                  <span>·</span>
+                  <span>Retailer 8× → Platform 15× Valuation</span>
+                  <span>·</span>
+                  <span>$150K+ Household CLV Target</span>
+                </div>
               </div>
 
-              <div className="max-h-96 overflow-y-auto">
-                <AnimatePresence initial={false}>
-                  {feed.map((entry, idx) => (
-                    <motion.div
-                      key={entry.id}
-                      initial={{ opacity: 0, y: -8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex items-start gap-3 px-4 py-2.5"
-                      style={{
-                        borderBottom: "1px solid #ffffff08",
-                        background: idx === 0 ? "#deff9a06" : "transparent",
-                      }}
-                    >
-                      <span className="text-xs shrink-0 mt-0.5" style={{ color: "#ffffff33" }}>{entry.ts}</span>
-                      <span
-                        className="text-xs shrink-0 px-1.5 py-0.5 rounded font-bold uppercase"
-                        style={{
-                          background: (TAG_COLORS[entry.tag] || "#fff") + "18",
-                          color: TAG_COLORS[entry.tag] || "#fff",
-                          letterSpacing: "0.08em",
-                          fontSize: "9px",
-                        }}
-                      >
-                        {entry.tag}
-                      </span>
-                      <span className="text-xs leading-relaxed" style={{ color: "#ffffffcc" }}>{entry.msg}</span>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
+              {/* Brain Feed */}
+              <section>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="text-xs uppercase tracking-widest" style={{ color: "#ffffff33" }}>
+                    LIVE BRAIN FEED — DRIVE ID + AI AGENT EVENT STREAM
+                  </div>
+                  <div
+                    className="text-xs px-2 py-0.5 rounded"
+                    style={{
+                      background: feedFlash ? "#deff9a22" : "#deff9a0a",
+                      color: LIME,
+                      border: "1px solid #deff9a33",
+                      transition: "background 0.12s",
+                    }}
+                  >
+                    {feed.length} EVENTS
+                  </div>
+                </div>
+
+                <div className="rounded-lg overflow-hidden" style={{ border: "1px solid #deff9a18", background: "#050505" }}>
+                  <div
+                    className="flex items-center gap-2 px-4 py-2"
+                    style={{ background: "#0a0a0a", borderBottom: "1px solid #deff9a14" }}
+                  >
+                    <div className="w-1.5 h-1.5 rounded-full" style={{ background: LIME }} />
+                    <span className="text-xs" style={{ color: "#deff9a77" }}>
+                      pegasus-brain.stream · eagledealer-platform · real-time
+                    </span>
+                    <span className="ml-auto text-xs" style={{ color: "#ffffff22" }}>
+                      click any event to inspect
+                    </span>
+                  </div>
+
+                  <div className="max-h-96 overflow-y-auto">
+                    <AnimatePresence initial={false}>
+                      {feed.map((entry, idx) => {
+                        const color = TAG_COLORS[entry.tag] || "#fff";
+                        return (
+                          <motion.button
+                            key={entry.id}
+                            initial={{ opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.2 }}
+                            onClick={() => setSelectedEvent(entry)}
+                            className="w-full flex items-start gap-3 px-4 py-2.5 text-left"
+                            style={{
+                              borderBottom: "1px solid #ffffff08",
+                              background: idx === 0 ? "#deff9a06" : "transparent",
+                              cursor: "pointer",
+                              fontFamily: "'Courier New', monospace",
+                              border: "none",
+                              borderBottom: "1px solid #ffffff08",
+                              transition: "background 0.12s",
+                            }}
+                            onMouseEnter={(e) => (e.currentTarget.style.background = color + "0a")}
+                            onMouseLeave={(e) => (e.currentTarget.style.background = idx === 0 ? "#deff9a06" : "transparent")}
+                          >
+                            <span className="text-xs shrink-0 mt-0.5" style={{ color: "#ffffff33" }}>{entry.ts}</span>
+                            <span
+                              className="text-xs shrink-0 px-1.5 py-0.5 rounded font-bold uppercase"
+                              style={{
+                                background: color + "18",
+                                color,
+                                letterSpacing: "0.08em",
+                                fontSize: "9px",
+                              }}
+                            >
+                              {entry.tag}
+                            </span>
+                            <span className="text-xs leading-relaxed flex-1" style={{ color: "#ffffffcc" }}>{entry.msg}</span>
+                            <span className="text-xs shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: "#ffffff22" }}>→</span>
+                          </motion.button>
+                        );
+                      })}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </section>
             </div>
-          </section>
-        </div>
-      </main>
+          </motion.main>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
