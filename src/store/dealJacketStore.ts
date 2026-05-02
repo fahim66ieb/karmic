@@ -133,6 +133,7 @@ export const useDealJacketStore = create<DealJacketStore>()(
     {
       name: "meridian-deal-jacket",
       storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
     }
   )
 );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -188,13 +188,17 @@ export default function DealJacketPage() {
   const { dealId, status, isStateful, resetDeal } = useDealJacketStore();
   const router = useRouter();
 
+  // Rehydrate from localStorage after mount to avoid SSR/client mismatch
+  useEffect(() => {
+    useDealJacketStore.persist.rehydrate();
+  }, []);
+
   // Last 8 chars of the timestamp portion make a compact deal reference
   const codeDisplay = isStateful
     ? (dealId?.slice(-8).toUpperCase() ?? "--------")
     : "NEW DEAL";
 
   function handleSaveExit() {
-    // Zustand persist middleware already synced to localStorage — just navigate
     router.push("/");
   }
 
