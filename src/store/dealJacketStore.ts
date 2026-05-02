@@ -60,7 +60,7 @@ const DEFAULT_FI_PRODUCTS: DealJacket["fiProducts"] = [
 
 function newDealJacket(): DealJacket {
   return {
-    dealId: `DJ-${Date.now()}`,
+    dealId: "",
     status: "discovery",
     isStateful: false,
     customer: null,
@@ -91,7 +91,13 @@ export const useDealJacketStore = create<DealJacketStore>()(
         set((s) => ({ ...s, customer, ...touch(s) })),
 
       setVehicle: (vehicle: VehicleSelection) =>
-        set((s) => ({ ...s, vehicle, ...touch(s) })),
+        set((s) => ({
+          ...s,
+          vehicle,
+          isStateful: true,
+          dealId: s.dealId || `DJ-${Date.now()}`,
+          ...touch(s),
+        })),
 
       setTradeIn: (tradeIn: TradeIn) =>
         set((s) => ({ ...s, tradeIn, ...touch(s) })),
