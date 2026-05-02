@@ -298,20 +298,20 @@ export default function DealJacketPage() {
             onClick={handleSaveExit}
             style={{
               display: "flex", alignItems: "center", gap: 5,
-              background: "transparent",
-              border: "1px solid rgba(255,255,255,0.12)",
-              color: "rgba(255,255,255,0.5)",
+              background: `${GOLD}14`,
+              border: `1px solid ${GOLD}55`,
+              color: GOLD,
               padding: "5px 12px", fontSize: 9,
               fontFamily: "inherit", letterSpacing: "0.08em", cursor: "pointer",
               borderRadius: 3, transition: "all 0.15s",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = `${GOLD}44`;
-              e.currentTarget.style.color = GOLD;
+              e.currentTarget.style.background = `${GOLD}22`;
+              e.currentTarget.style.borderColor = `${GOLD}99`;
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)";
-              e.currentTarget.style.color = "rgba(255,255,255,0.5)";
+              e.currentTarget.style.background = `${GOLD}14`;
+              e.currentTarget.style.borderColor = `${GOLD}55`;
             }}
           >
             <LogOut size={10} />

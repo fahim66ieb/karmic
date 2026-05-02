@@ -490,9 +490,9 @@ function KpiDetailPage({ kpiId, liveState, onBack }) {
           <button
             onClick={onBack}
             className="flex items-center gap-2 text-xs uppercase tracking-widest"
-            style={{ color: "#ffffff44", background: "none", border: "none", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: 0 }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = color)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "#ffffff44")}
+            style={{ color: LIME, background: `${LIME}12`, border: `1px solid ${LIME}55`, cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "5px 12px", borderRadius: 4 }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = `${LIME}22`; e.currentTarget.style.borderColor = `${LIME}99`; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = `${LIME}12`; e.currentTarget.style.borderColor = `${LIME}55`; }}
           >
             <ArrowLeft size={12} />
             Command Center
@@ -620,9 +620,9 @@ function KpiDetailPage({ kpiId, liveState, onBack }) {
         <button
           onClick={onBack}
           className="flex items-center gap-2 text-xs uppercase tracking-widest"
-          style={{ color: "#ffffff33", background: "none", border: "1px solid #ffffff0e", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "8px 16px", borderRadius: 4 }}
-          onMouseEnter={(e) => { e.currentTarget.style.borderColor = color + "44"; e.currentTarget.style.color = color; }}
-          onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#ffffff0e"; e.currentTarget.style.color = "#ffffff33"; }}
+          style={{ color: LIME, background: `${LIME}12`, border: `1px solid ${LIME}55`, cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "10px 20px", borderRadius: 4 }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = `${LIME}22`; e.currentTarget.style.borderColor = `${LIME}99`; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = `${LIME}12`; e.currentTarget.style.borderColor = `${LIME}55`; }}
         >
           <ArrowLeft size={12} />
           Back to Command Center
@@ -660,10 +660,10 @@ function EventDetail({ event, onBack }) {
       >
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-xs uppercase tracking-widest transition-colors"
-          style={{ color: "#ffffff44", background: "none", border: "none", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: 0 }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = LIME)}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "#ffffff44")}
+          className="flex items-center gap-2 text-xs uppercase tracking-widest"
+          style={{ color: LIME, background: `${LIME}12`, border: `1px solid ${LIME}55`, cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "5px 12px", borderRadius: 4 }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = `${LIME}22`; e.currentTarget.style.borderColor = `${LIME}99`; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = `${LIME}12`; e.currentTarget.style.borderColor = `${LIME}55`; }}
         >
           <ArrowLeft size={12} />
           Back to Feed
@@ -770,10 +770,10 @@ function EventDetail({ event, onBack }) {
         {/* Back button (bottom) */}
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-xs uppercase tracking-widest mt-4 transition-colors"
-          style={{ color: "#ffffff33", background: "none", border: "1px solid #ffffff0e", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "8px 16px", borderRadius: 4 }}
-          onMouseEnter={(e) => { e.currentTarget.style.borderColor = LIME + "44"; e.currentTarget.style.color = LIME; }}
-          onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#ffffff0e"; e.currentTarget.style.color = "#ffffff33"; }}
+          className="flex items-center gap-2 text-xs uppercase tracking-widest mt-4"
+          style={{ color: LIME, background: `${LIME}12`, border: `1px solid ${LIME}55`, cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "10px 20px", borderRadius: 4 }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = `${LIME}22`; e.currentTarget.style.borderColor = `${LIME}99`; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = `${LIME}12`; e.currentTarget.style.borderColor = `${LIME}55`; }}
         >
           <ArrowLeft size={12} />
           Back to Command Center

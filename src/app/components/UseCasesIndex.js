@@ -164,9 +164,9 @@ function KpiDetailView({ kpiId, onBack }) {
           <button
             onClick={onBack}
             className="flex items-center gap-2 text-xs uppercase tracking-widest"
-            style={{ color: "#ffffff44", background: "none", border: "none", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: 0 }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = LIME)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "#ffffff44")}
+            style={{ color: LIME, background: `${LIME}12`, border: `1px solid ${LIME}55`, cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "5px 12px", borderRadius: 4 }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = `${LIME}22`; e.currentTarget.style.borderColor = `${LIME}99`; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = `${LIME}12`; e.currentTarget.style.borderColor = `${LIME}55`; }}
           >
             <ArrowLeft size={12} />
             AI Portfolio
@@ -266,9 +266,9 @@ function KpiDetailView({ kpiId, onBack }) {
         <button
           onClick={onBack}
           className="flex items-center gap-2 text-xs uppercase tracking-widest"
-          style={{ color: "#ffffff33", background: "none", border: "1px solid #ffffff0e", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "8px 16px", borderRadius: 4 }}
-          onMouseEnter={(e) => { e.currentTarget.style.borderColor = LIME + "44"; e.currentTarget.style.color = LIME; }}
-          onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#ffffff0e"; e.currentTarget.style.color = "#ffffff33"; }}
+          style={{ color: LIME, background: `${LIME}12`, border: `1px solid ${LIME}55`, cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "10px 20px", borderRadius: 4 }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = `${LIME}22`; e.currentTarget.style.borderColor = `${LIME}99`; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = `${LIME}12`; e.currentTarget.style.borderColor = `${LIME}55`; }}
         >
           <ArrowLeft size={12} />
           Back to AI Portfolio
