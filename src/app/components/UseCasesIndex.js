@@ -16,11 +16,6 @@ const KPI_CARDS = [
   { icon: Users,      label: "Alpha Lighthouse NPS", value: "85+",     delta: "Up from mid-50s",        sub: "5 stores · Drive ID unified · Deal state persistence: 100%",           positive: true },
 ];
 
-const FAILURE_MODES = [
-  { stat: "$100M+",  label: "Identity Silos & Lead Tax",    desc: "Fragmented DMS prevents unified household view. EagleDealer re-purchases its own customers annually through paid media — a direct consequence of broken Drive ID resolution." },
-  { stat: "3 Hours", label: "Friction Lag",                  desc: "Manual deal desks drive 3-hour average transaction times. Carvana and CarMax have established ≤45 minutes as the consumer baseline. Every hour above that destroys NPS and conversion." },
-  { stat: "0%",      label: "Omnichannel Deal Continuity",   desc: "Deals restart from zero when customers move from digital to physical. Form completion fell 18% in Q4 2025. The Deal State dies at the dealership door." },
-];
 
 function KPICard({ icon: Icon, label, value, delta, sub, positive, index }) {
   const [flash, setFlash] = useState(false);
@@ -120,22 +115,6 @@ export default function UseCasesIndex() {
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {KPI_CARDS.map((card, i) => (
                 <KPICard key={card.label} {...card} index={i} />
-              ))}
-            </div>
-          </section>
-
-          {/* Digital Ceiling — 3 Structural Failure Modes */}
-          <section>
-            <div className="text-xs uppercase tracking-widest mb-4" style={{ color: "#ffffff33" }}>
-              THE DIGITAL CEILING — 3 STRUCTURAL FAILURE MODES
-            </div>
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-              {FAILURE_MODES.map((f) => (
-                <div key={f.label} className="rounded-lg p-4" style={{ background: "#0a0a0a", border: "1px solid #ff444422" }}>
-                  <div className="text-2xl font-bold mb-1" style={{ color: "#ff7777", fontFamily: "'Courier New', monospace" }}>{f.stat}</div>
-                  <div className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "#ff7777aa" }}>{f.label}</div>
-                  <div className="text-xs leading-relaxed" style={{ color: "#ffffff44" }}>{f.desc}</div>
-                </div>
               ))}
             </div>
           </section>
