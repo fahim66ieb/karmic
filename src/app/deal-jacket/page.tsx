@@ -199,7 +199,7 @@ export default function DealJacketPage() {
     : "NEW DEAL";
 
   function handleSaveExit() {
-    router.push("/");
+    router.push("/dashboard");
   }
 
   return (
