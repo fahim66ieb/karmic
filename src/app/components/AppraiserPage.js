@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, AlertTriangle, CheckCircle2 } from "lucide-react";
 import Sidebar from "./Sidebar";
+import { useDealJacketStore } from "@/store/dealJacketStore";
 
 const LIME = "#deff9a";
 
@@ -67,6 +69,9 @@ export default function AppraiserPage() {
   const [result, setResult] = useState(null);
   const [hapticFlash, setHapticFlash] = useState(false);
 
+  const router = useRouter();
+  const { setTradeIn } = useDealJacketStore();
+
   function triggerHaptic() {
     setHapticFlash(true);
     setTimeout(() => setHapticFlash(false), 120);
@@ -99,6 +104,35 @@ export default function AppraiserPage() {
     setScanProgress(0);
     setCurrentAngle("");
     setResult(null);
+  }
+
+  function handleAcceptOffer() {
+    triggerHaptic();
+    const parts = selectedVehicle.label.split(" ");
+    const year  = parseInt(parts[0], 10);
+    const make  = parts[1];
+    const model = parts.slice(2).join(" ");
+    const mileage = parseInt(selectedVehicle.miles.replace(/,/g, ""), 10);
+    const grade = parseFloat(result.grade);
+    const condition =
+      grade >= 4.0 ? "excellent" :
+      grade >= 3.0 ? "good" :
+      grade >= 2.0 ? "fair" : "poor";
+
+    setTradeIn({
+      year,
+      make,
+      model,
+      trim: "",
+      mileage,
+      condition,
+      aiEstimatedValue: Math.round((result.wholesale[0] + result.wholesale[1]) / 2),
+      bindableOffer: result.offer,
+      isBindable: true,
+      appraisalElapsedMs: 0,
+      vin: selectedVehicle.vin,
+    });
+    setTimeout(() => router.push("/deal-jacket"), 200);
   }
 
   return (
@@ -337,7 +371,7 @@ export default function AppraiserPage() {
                       Drive ID equity position: {selectedVehicle.equity}
                     </div>
                     <button
-                      onClick={triggerHaptic}
+                      onClick={handleAcceptOffer}
                       className="mt-4 w-full py-2.5 rounded text-xs font-bold uppercase tracking-widest transition-all duration-150"
                       style={{ background: LIME, color: "#000", border: "none", cursor: "pointer" }}
                     >

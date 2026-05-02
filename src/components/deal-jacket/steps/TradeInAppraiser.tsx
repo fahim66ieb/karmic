@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, ChevronDown, Loader2, BadgeCheck, TrendingDown, TrendingUp, ArrowRight } from "lucide-react";
 import { useDealJacketStore } from "@/store/dealJacketStore";
@@ -204,7 +204,7 @@ function BreakdownRow({
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function TradeInAppraiser() {
-  const { vehicle, setTradeIn, setStatus } = useDealJacketStore();
+  const { vehicle, tradeIn, setTradeIn, setStatus } = useDealJacketStore();
 
   // Form state
   const [year, setYear]       = useState<string>("");
@@ -220,6 +220,25 @@ export default function TradeInAppraiser() {
   const startTimeRef = useRef<number>(0);
 
   const formComplete = year && make && model.trim() && mileage && condition;
+
+  // Pre-populate from a trade-in already set by CV Appraiser
+  useEffect(() => {
+    if (tradeIn && !breakdown) {
+      setYear(String(tradeIn.year));
+      setMake(tradeIn.make);
+      setModel(tradeIn.model);
+      setMileage(String(tradeIn.mileage));
+      setCondition(tradeIn.condition as TradeCondition);
+      setBreakdown({
+        baseValue: tradeIn.aiEstimatedValue,
+        conditionAdjustment: 0,
+        mileageAdjustment: 0,
+        bindableOffer: tradeIn.bindableOffer,
+        elapsedMs: tradeIn.appraisalElapsedMs ?? 0,
+      });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleAppraise() {
     if (!formComplete) return;
@@ -277,6 +296,20 @@ export default function TradeInAppraiser() {
           )}
         </div>
       </div>
+
+      {tradeIn && breakdown && (
+        <div style={{
+          display: "flex", alignItems: "center", gap: 10,
+          padding: "10px 16px", marginBottom: 20,
+          background: `${GOLD}08`, border: `1px solid ${GOLD}33`,
+          borderRadius: 6,
+        }}>
+          <span style={{ fontSize: 13, color: GOLD }}>◈</span>
+          <span style={{ fontSize: 10, color: `${GOLD}cc`, letterSpacing: "0.08em" }}>
+            CV APPRAISER OFFER IMPORTED — Review below and apply to your deal
+          </span>
+        </div>
+      )}
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
         {/* ── LEFT: Form ─────────────────────────────────────────────────── */}
