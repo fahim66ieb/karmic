@@ -4,6 +4,7 @@ import { useDealJacketStore } from "@/store/dealJacketStore";
 import DealProgress from "@/components/deal-jacket/DealProgress";
 import VehicleSelection from "@/components/deal-jacket/steps/VehicleSelection";
 import TradeInAppraiser from "@/components/deal-jacket/steps/TradeInAppraiser";
+import FinanceCalculator from "@/components/deal-jacket/steps/FinanceCalculator";
 
 const GOLD = "#e8c87a";
 
@@ -101,7 +102,9 @@ export default function DealJacketPage() {
 
           {status === "trade_in" && <TradeInAppraiser />}
 
-          {status !== "discovery" && status !== "trade_in" && (
+          {status === "finance" && <FinanceCalculator />}
+
+          {status !== "discovery" && status !== "trade_in" && status !== "finance" && (
             <div
               style={{
                 display: "flex",
