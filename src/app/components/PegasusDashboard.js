@@ -137,16 +137,21 @@ function buildInitialKpis() {
   return Object.fromEntries(KPI_DEFS.map((k) => [k.id, { value: k.seed, delta: null, flash: false }]));
 }
 
-function KpiCard({ def, state }) {
+function KpiCard({ def, state, onClick }) {
   return (
-    <div
-      className="rounded-lg p-4 flex flex-col gap-2"
+    <button
+      onClick={onClick}
+      className="rounded-lg p-4 flex flex-col gap-2 text-left w-full"
       style={{
         background: state.flash ? def.color + "0e" : "#080808",
         border: `1px solid ${state.flash ? def.color + "44" : def.color + "18"}`,
         transition: "background 0.2s, border-color 0.2s",
         minWidth: 0,
+        cursor: "pointer",
+        fontFamily: "'Courier New', monospace",
       }}
+      onMouseEnter={(e) => { if (!state.flash) e.currentTarget.style.borderColor = def.color + "55"; }}
+      onMouseLeave={(e) => { if (!state.flash) e.currentTarget.style.borderColor = def.color + "18"; }}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs uppercase tracking-widest truncate" style={{ color: def.color + "88", fontSize: "9px" }}>
@@ -177,7 +182,7 @@ function KpiCard({ def, state }) {
       <div className="text-xs uppercase tracking-widest" style={{ color: "#ffffff33", fontSize: "9px" }}>
         {def.label}
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -297,6 +302,335 @@ const TAG_DETAILS = {
     link: null,
   },
 };
+
+// ─── KPI detail page data ─────────────────────────────────────────────────────
+
+const KPI_PAGE_DATA = {
+  identities: {
+    headline: "Drive ID · Household Identity Resolution",
+    pillarRef: "Foundation Layer · Prerequisite to All 20 Pillars",
+    status: "LIVE · Alpha Lighthouse",
+    color: "#c4b5fd",
+    what: "Counts every successful household identity resolution performed by Drive ID since midnight. Each event represents the system successfully linking a customer record across two or more previously disconnected data sources — DMS, digital portal, service history, F&I platform, or telematics — into a single, persistent household graph node.",
+    how: "When a customer interacts with any EagleDealer touchpoint, Drive ID attempts to match their identifier (email, phone hash, VIN, or cookie) against the household graph using a tri-signal matching algorithm. A stitch is counted only when confidence exceeds 91.4% and at least two independent signals corroborate the match. Ambiguous records are flagged for manual review and excluded from this count.",
+    benchmarks: [
+      { label: "Match Rate", value: "94.2%", note: "vs. 67% industry avg" },
+      { label: "Annual Lead Tax Saved", value: "$100M+", note: "Eliminating re-purchased media" },
+      { label: "Touchpoints Unified", value: "4", note: "Portal · DMS · Service · F&I" },
+      { label: "Household Graph Size", value: "1.2M+", note: "Active records" },
+    ],
+    trend: {
+      label: "Stitching Events Per Hour (Last 8 Hours)",
+      hours: ["02:00","03:00","04:00","05:00","06:00","07:00","08:00","09:00"],
+      values: [412, 387, 445, 523, 618, 701, 689, 742],
+    },
+    insights: [
+      "Morning service lane check-ins (06:00–09:00) drive the highest match volume — VINs arriving at the lane are cross-referenced against household records in real time.",
+      "Evening peaks (18:00–21:00) are driven by digital portal sessions. Customers configuring deals online trigger household enrichment before they ever visit a store.",
+      "Generational succession events (parent → child vehicle handoff) account for 8.3% of all stitches and are a leading indicator of multi-vehicle household growth.",
+    ],
+    link: null,
+  },
+  appraisals: {
+    headline: "CV Appraiser · Bindable Offer Volume",
+    pillarRef: "Pillar 01 · Transactional",
+    status: "LIVE · Alpha Lighthouse",
+    color: LIME,
+    what: "Running total dollar value of all bindable trade-in offers issued by the CV Appraiser since midnight. Each event represents a completed 360° AI appraisal that produced a guaranteed, time-locked offer the customer can accept at any channel — online, service lane, or showroom — within 7 days.",
+    how: "CV Appraiser ingests vehicle photos, OBD-II data, Carfax pull, and live wholesale auction comp feeds to compute a base value. A condition score (1–5) adjusts the base up or down. The final bindable offer is set at the 40th percentile of the comp distribution — competitive with Carvana and CarMax while preserving enough margin for reconditioning and profit. Accepted offers are written directly into the Deal Jacket with zero re-entry.",
+    benchmarks: [
+      { label: "Avg. Bindable Offer", value: "$28,400", note: "vs. $26,100 desk avg" },
+      { label: "Avg. Appraisal Time", value: "4.1 min", note: "Carvana benchmark: ≤5 min ✓" },
+      { label: "Offer Accuracy", value: "93.1%", note: "Within $400 of auction result" },
+      { label: "7-Day Accept Rate", value: "61.4%", note: "Up from 38% at desk" },
+    ],
+    trend: {
+      label: "Appraisal Volume Per Hour, $ (Last 8 Hours)",
+      hours: ["02:00","03:00","04:00","05:00","06:00","07:00","08:00","09:00"],
+      values: [284000, 312000, 298000, 341000, 388000, 402000, 371000, 423000],
+    },
+    insights: [
+      "Saturday morning is the highest-volume appraisal window — customers arrive pre-researched and expect an instant offer before committing to a sales conversation.",
+      "EV trade-ins carry 14% higher avg offer values and complete 22 seconds faster on average, as condition scoring is more objective without mechanical inspection variables.",
+      "Offers accepted online and carried into the showroom Deal Jacket close at 2.1× the rate of walk-in appraisals — pre-commitment converts.",
+    ],
+    link: "/use-cases/appraiser",
+  },
+  deals: {
+    headline: "Deal Jacket · Stateful Deals Closed",
+    pillarRef: "Pillar 03 · Transactional",
+    status: "LIVE · Alpha Lighthouse",
+    color: "#7dd3fc",
+    what: "Count of deal jackets that reached 'complete' status today. Each represents a customer who traversed the full deal funnel — vehicle selection, trade-in appraisal, financing, F&I products, and e-signature — without restarting at any channel transition. A single deal may span multiple days and sessions but is counted once at final completion.",
+    how: "A deal is recorded as closed when the DealJacket store status transitions to 'complete' and a Digital F&I e-signature is captured. The deal ID ties together every prior session, channel, and associate interaction. Channel attribution (digital-only, showroom-only, omnichannel) is recorded separately. Deals abandoned after vehicle selection but before finance are tracked as 'stalled' and targeted for re-engagement via Drive ID outreach.",
+    benchmarks: [
+      { label: "Avg. Close Time", value: "45 min", note: "Down from 3 hr 14 min" },
+      { label: "Deal State Persistence", value: "100%", note: "Zero re-entry events" },
+      { label: "NPS at Close", value: "85+", note: "Up from mid-50s baseline" },
+      { label: "Omnichannel Deal Share", value: "43%", note: "Digital start → showroom close" },
+    ],
+    trend: {
+      label: "Deals Closed Per Hour (Last 8 Hours)",
+      hours: ["02:00","03:00","04:00","05:00","06:00","07:00","08:00","09:00"],
+      values: [8, 11, 7, 14, 29, 38, 41, 52],
+    },
+    insights: [
+      "The 45-minute close time is the consumer baseline set by Carvana and CarMax. EagleDealer Alpha stores now consistently match it — the deal desk as a friction point has been eliminated.",
+      "Omnichannel deals (digital start, showroom close) show a 31% higher F&I attachment rate. Customers who pre-configured online arrive with higher intent and accept personalized products at nearly double the rate.",
+      "Deals that stall at the finance step are 68% recoverable via a same-day Drive ID re-engagement message. Re-engaged deals close at 44 minutes on average — 1 minute faster than fresh starts.",
+    ],
+    link: "/deal-jacket",
+  },
+  fi: {
+    headline: "Digital F&I Manager · Attachment Revenue",
+    pillarRef: "Pillar 04 · Transactional",
+    status: "LIVE · Alpha Lighthouse",
+    color: "#fbbf24",
+    what: "Cumulative F&I product attachment revenue generated by the Drive ID propensity engine today. Includes extended warranty (VSC), GAP, paint & fabric protection, tire & wheel, and key replacement — each surfaced via AI ranking rather than a static menu presentation.",
+    how: "At the F&I step, Drive ID enriches the session with household lifecycle signals: vehicle age, equity position, service history, mileage patterns, and prior product acceptance behavior. A gradient-boosted propensity model ranks all 5 products by likelihood of acceptance for this specific customer. The top 2 products are presented with AI-generated rationale. The model was trained on 18 months of transaction data across Alpha Lighthouse stores and is retrained weekly.",
+    benchmarks: [
+      { label: "F&I Penetration Lift", value: "+19.4%", note: "vs. static menu baseline" },
+      { label: "Avg. Per-Deal F&I", value: "$1,895", note: "Up from $1,265 legacy" },
+      { label: "VSC Attach Rate", value: "38.2%", note: "Industry avg: 24.1%" },
+      { label: "GAP Attach Rate", value: "41.7%", note: "Industry avg: 27.8%" },
+    ],
+    trend: {
+      label: "F&I Revenue Per Hour, $ (Last 8 Hours)",
+      hours: ["02:00","03:00","04:00","05:00","06:00","07:00","08:00","09:00"],
+      values: [51200, 48800, 61400, 55700, 68300, 72100, 65800, 79400],
+    },
+    insights: [
+      "The propensity model's highest-confidence predictions are for GAP on financed deals with LTV > 105%. These customers accept GAP at a 71% rate — nearly 3× the static menu baseline.",
+      "Customers who accepted a VSC are 2.4× more likely to return to an EagleDealer service lane for repairs. F&I products are a lifecycle retention tool, not just a one-time gross contributor.",
+      "The AI explanation ('based on your driving patterns and this vehicle's service history, we recommend…') increases acceptance by 18% vs. presenting the same product without context.",
+    ],
+    link: "/use-cases/deal-jacket",
+  },
+  repriced: {
+    headline: "Predictive Yield · Units Repriced by AI",
+    pillarRef: "Pillar 09 · Operational",
+    status: "PHASE 1 · Rollout",
+    color: "#fb923c",
+    what: "Total inventory units that have had their retail price adjusted by the Predictive Yield AI today. Each adjustment was computed against live competitive comps, days-on-lot velocity, regional demand signals, and the unit's absolute margin floor. The goal is to keep every unit within 2.3% of market-clearing price at all times.",
+    how: "The engine runs a full inventory sweep every 90 minutes. For each unit, it pulls real-time competitor pricing within a 25-mile radius, calculates the unit's days-on-lot trajectory against its target turn rate, and checks regional demand using 30-day search and engagement data. Adjustments within ±$500 of the approved band execute autonomously. Moves outside that band generate a manager notification and require one-click approval. All changes are pushed simultaneously to the digital portal, OEM feeds, and DMS.",
+    benchmarks: [
+      { label: "Avg. Days-on-Lot Reduction", value: "−8 days", note: "Per repriced unit" },
+      { label: "Gross Margin Preserved", value: "97.3%", note: "vs. 91.1% manual repricing" },
+      { label: "Price Adjustment Range", value: "$150–$1,200", note: "Auto-approved band" },
+      { label: "Locations Active", value: "47", note: "Of 300 rooftops (Phase 1)" },
+    ],
+    trend: {
+      label: "Units Repriced Per Hour (Last 8 Hours)",
+      hours: ["02:00","03:00","04:00","05:00","06:00","07:00","08:00","09:00"],
+      values: [98, 112, 134, 142, 159, 148, 167, 182],
+    },
+    insights: [
+      "The 02:00–04:00 window sees the highest autonomous repricing activity — the overnight sweep runs with minimal manager interruptions and clears the most aged inventory before the morning sales session.",
+      "EV inventory benefits disproportionately from Predictive Yield. Tax credit eligibility cliffs create sharp demand swings that manual pricing desks cannot track at speed; the AI adjusts within 12 minutes of a comp change.",
+      "Stores on Predictive Yield are averaging 8 fewer days on lot per unit. At the current inventory level, that compounds to $4.2M in freed floor plan capital annually across the 47 active locations.",
+    ],
+    link: null,
+  },
+};
+
+// ─── Trend chart ──────────────────────────────────────────────────────────────
+
+function TrendChart({ trend, color }) {
+  const max = Math.max(...trend.values);
+  const last = trend.values.length - 1;
+  return (
+    <div>
+      <div className="text-xs uppercase tracking-widest mb-4" style={{ color: "#ffffff33" }}>
+        {trend.label}
+      </div>
+      <div className="flex items-end gap-1.5" style={{ height: 88 }}>
+        {trend.values.map((v, i) => (
+          <div key={i} className="flex-1 flex flex-col items-center gap-1.5">
+            <div
+              style={{
+                width: "100%",
+                height: `${Math.max(4, Math.round((v / max) * 100))}%`,
+                background: i === last ? color : color + "40",
+                borderRadius: "2px 2px 0 0",
+                transition: "height 0.3s",
+              }}
+            />
+            <span style={{ fontSize: 8, color: "#ffffff22", letterSpacing: "0.04em", fontFamily: "'Courier New', monospace" }}>
+              {trend.hours[i]}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── KPI detail page ──────────────────────────────────────────────────────────
+
+function KpiDetailPage({ kpiId, liveState, onBack }) {
+  const def  = KPI_DEFS.find((k) => k.id === kpiId);
+  const data = KPI_PAGE_DATA[kpiId];
+  const { color } = data;
+
+  return (
+    <motion.div
+      key="kpi-detail"
+      initial={{ opacity: 0, x: 24 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 24 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="flex-1 overflow-y-auto pb-16"
+    >
+      {/* Sticky header */}
+      <div
+        className="sticky top-0 z-10 px-8 py-4 flex items-center justify-between"
+        style={{ background: "rgba(0,0,0,0.97)", borderBottom: `1px solid ${color}18` }}
+      >
+        <div className="flex items-center gap-4">
+          <button
+            onClick={onBack}
+            className="flex items-center gap-2 text-xs uppercase tracking-widest"
+            style={{ color: "#ffffff44", background: "none", border: "none", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: 0 }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = color)}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "#ffffff44")}
+          >
+            <ArrowLeft size={12} />
+            Command Center
+          </button>
+          <span style={{ color: "#ffffff14" }}>·</span>
+          <span className="text-xs uppercase tracking-widest" style={{ color: color + "99" }}>
+            {data.pillarRef}
+          </span>
+        </div>
+        {/* Live value in header */}
+        <div className="text-right">
+          <div
+            className="text-lg font-bold tracking-tight"
+            style={{ color: liveState.flash ? color : "#fff", fontFamily: "'Courier New', monospace", transition: "color 0.2s" }}
+          >
+            {def.fmt(liveState.value)}
+          </div>
+          <div className="text-xs uppercase tracking-widest" style={{ color: "#ffffff33", fontSize: "9px" }}>
+            LIVE · {def.label}
+          </div>
+        </div>
+      </div>
+
+      <div className="px-8 py-8 space-y-8" style={{ maxWidth: 820 }}>
+        {/* Hero */}
+        <div>
+          <div className="text-2xl font-bold tracking-wide mb-1" style={{ color: "#fff" }}>
+            {data.headline}
+          </div>
+          <div
+            className="text-xs px-2 py-1 rounded inline-block uppercase tracking-widest mt-2"
+            style={{ background: color + "14", color, border: `1px solid ${color}33` }}
+          >
+            {data.status}
+          </div>
+        </div>
+
+        {/* What this measures */}
+        <div className="rounded-lg p-5" style={{ background: color + "07", border: `1px solid ${color}22` }}>
+          <div className="text-xs uppercase tracking-widest mb-3" style={{ color: color + "88" }}>
+            WHAT THIS MEASURES
+          </div>
+          <p className="text-sm leading-relaxed" style={{ color: "#ffffffcc" }}>
+            {data.what}
+          </p>
+        </div>
+
+        {/* How it's calculated */}
+        <div className="rounded-lg p-5" style={{ background: "#0a0a0a", border: "1px solid #ffffff0e" }}>
+          <div className="text-xs uppercase tracking-widest mb-3" style={{ color: "#ffffff33" }}>
+            HOW IT'S CALCULATED
+          </div>
+          <p className="text-sm leading-relaxed" style={{ color: "#ffffffaa" }}>
+            {data.how}
+          </p>
+        </div>
+
+        {/* Benchmarks */}
+        <div>
+          <div className="text-xs uppercase tracking-widest mb-4" style={{ color: "#ffffff33" }}>
+            BENCHMARKS &amp; TARGETS
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {data.benchmarks.map((b) => (
+              <div
+                key={b.label}
+                className="rounded-lg p-4"
+                style={{ background: "#0a0a0a", border: `1px solid ${color}18` }}
+              >
+                <div className="text-xl font-bold mb-1" style={{ color, fontFamily: "'Courier New', monospace" }}>
+                  {b.value}
+                </div>
+                <div className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#ffffffcc", fontSize: "9px" }}>
+                  {b.label}
+                </div>
+                <div style={{ color: "#ffffff33", fontSize: "9px" }}>{b.note}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Trend chart */}
+        <div className="rounded-lg p-5" style={{ background: "#0a0a0a", border: "1px solid #ffffff0e" }}>
+          <TrendChart trend={data.trend} color={color} />
+        </div>
+
+        {/* Insights */}
+        <div>
+          <div className="text-xs uppercase tracking-widest mb-4" style={{ color: "#ffffff33" }}>
+            TRENDS &amp; INSIGHTS
+          </div>
+          <div className="space-y-3">
+            {data.insights.map((insight, i) => (
+              <div
+                key={i}
+                className="rounded-lg p-4 flex gap-4"
+                style={{ background: "#0a0a0a", border: "1px solid #ffffff08" }}
+              >
+                <span style={{ color: color + "66", fontSize: 11, flexShrink: 0, marginTop: 1 }}>◈</span>
+                <p className="text-sm leading-relaxed" style={{ color: "#ffffff88" }}>
+                  {insight}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Pillar link */}
+        {data.link && (
+          <div className="flex items-center gap-3">
+            <Link
+              href={data.link}
+              className="flex items-center gap-2 text-xs uppercase tracking-widest px-4 py-2 rounded"
+              style={{ color, border: `1px solid ${color}44`, textDecoration: "none" }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = color + "12"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+            >
+              Open Full Pillar Detail
+              <ExternalLink size={11} />
+            </Link>
+          </div>
+        )}
+
+        {/* Bottom back */}
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-xs uppercase tracking-widest"
+          style={{ color: "#ffffff33", background: "none", border: "1px solid #ffffff0e", cursor: "pointer", fontFamily: "'Courier New', monospace", padding: "8px 16px", borderRadius: 4 }}
+          onMouseEnter={(e) => { e.currentTarget.style.borderColor = color + "44"; e.currentTarget.style.color = color; }}
+          onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#ffffff0e"; e.currentTarget.style.color = "#ffffff33"; }}
+        >
+          <ArrowLeft size={12} />
+          Back to Command Center
+        </button>
+      </div>
+    </motion.div>
+  );
+}
 
 function randomFeedEntry() {
   const bucket = FEED_POOL[Math.floor(Math.random() * FEED_POOL.length)];
@@ -453,6 +787,7 @@ export default function PegasusDashboard() {
   const [feed, setFeed] = useState(BRAIN_FEED_INITIAL);
   const [feedFlash, setFeedFlash] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [selectedKpi, setSelectedKpi] = useState(null);
   const [kpis, setKpis] = useState(buildInitialKpis);
 
   useEffect(() => {
@@ -485,7 +820,14 @@ export default function PegasusDashboard() {
       <Sidebar />
 
       <AnimatePresence mode="wait">
-        {selectedEvent ? (
+        {selectedKpi ? (
+          <KpiDetailPage
+            key="kpi-detail"
+            kpiId={selectedKpi}
+            liveState={kpis[selectedKpi]}
+            onBack={() => setSelectedKpi(null)}
+          />
+        ) : selectedEvent ? (
           <EventDetail key="detail" event={selectedEvent} onBack={() => setSelectedEvent(null)} />
         ) : (
           <motion.main
@@ -523,7 +865,7 @@ export default function PegasusDashboard() {
                 </div>
                 <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
                   {KPI_DEFS.map((def) => (
-                    <KpiCard key={def.id} def={def} state={kpis[def.id]} />
+                    <KpiCard key={def.id} def={def} state={kpis[def.id]} onClick={() => setSelectedKpi(def.id)} />
                   ))}
                 </div>
               </section>
