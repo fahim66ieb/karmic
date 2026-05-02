@@ -266,7 +266,7 @@ export default function DealJacketPage() {
             border: `1px solid ${isStateful ? `${GOLD}33` : "rgba(255,255,255,0.08)"}`,
             borderRadius: 4,
           }}>
-            <span style={{
+            <span suppressHydrationWarning style={{
               fontSize: 10, fontWeight: 700, letterSpacing: "0.2em",
               color: isStateful ? GOLD : "rgba(255,255,255,0.25)",
             }}>

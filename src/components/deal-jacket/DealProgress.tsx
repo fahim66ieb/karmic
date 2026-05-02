@@ -57,7 +57,7 @@ export default function DealProgress({
       {/* Meta row */}
       <div className="flex items-center justify-between mb-4 px-1">
         {dealId && (
-          <span className="text-xs uppercase tracking-widest" style={{ color: "#ffffff33" }}>
+          <span className="text-xs uppercase tracking-widest" style={{ color: "#ffffff33" }} suppressHydrationWarning>
             {dealId}
           </span>
         )}
