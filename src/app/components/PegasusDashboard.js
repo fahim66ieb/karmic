@@ -73,6 +73,116 @@ const TAG_COLORS = {
   PDLC: "#f9a8d4",
 };
 
+// ─── Live KPI definitions ─────────────────────────────────────────────────────
+
+const KPI_DEFS = [
+  {
+    id: "identities",
+    label: "Identities Resolved",
+    sub: "Drive ID stitching events",
+    tag: "IDENTITY",
+    color: "#c4b5fd",
+    seed: 47832,
+    inc: () => Math.floor(Math.random() * 3) + 1,
+    fmt: (v) => v.toLocaleString(),
+    fmtDelta: (d) => `+${d}`,
+  },
+  {
+    id: "appraisals",
+    label: "Appraisal Volume",
+    sub: "Bindable offer value today",
+    tag: "APPRAISAL",
+    color: LIME,
+    seed: 2840000,
+    inc: () => Math.floor(Math.random() * 35000) + 22000,
+    fmt: (v) => `$${(v / 1000000).toFixed(2)}M`,
+    fmtDelta: (d) => `+$${Math.round(d / 1000)}K`,
+  },
+  {
+    id: "deals",
+    label: "Deals Closed",
+    sub: "Stateful deal jackets today",
+    tag: "DEAL",
+    color: "#7dd3fc",
+    seed: 318,
+    inc: () => 1,
+    fmt: (v) => v.toLocaleString(),
+    fmtDelta: () => "+1",
+  },
+  {
+    id: "fi",
+    label: "F&I Revenue",
+    sub: "Product attachment revenue",
+    tag: "F&I",
+    color: "#fbbf24",
+    seed: 602400,
+    inc: () => Math.floor(Math.random() * 2000) + 800,
+    fmt: (v) => `$${Math.round(v / 1000)}K`,
+    fmtDelta: (d) => `+$${d.toLocaleString()}`,
+  },
+  {
+    id: "repriced",
+    label: "Units Repriced",
+    sub: "Yield optimization events",
+    tag: "PRICING",
+    color: "#fb923c",
+    seed: 1240,
+    inc: () => Math.floor(Math.random() * 8) + 3,
+    fmt: (v) => v.toLocaleString(),
+    fmtDelta: (d) => `+${d}`,
+  },
+];
+
+function buildInitialKpis() {
+  return Object.fromEntries(KPI_DEFS.map((k) => [k.id, { value: k.seed, delta: null, flash: false }]));
+}
+
+function KpiCard({ def, state }) {
+  return (
+    <div
+      className="rounded-lg p-4 flex flex-col gap-2"
+      style={{
+        background: state.flash ? def.color + "0e" : "#080808",
+        border: `1px solid ${state.flash ? def.color + "44" : def.color + "18"}`,
+        transition: "background 0.2s, border-color 0.2s",
+        minWidth: 0,
+      }}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs uppercase tracking-widest truncate" style={{ color: def.color + "88", fontSize: "9px" }}>
+          {def.sub}
+        </span>
+        <AnimatePresence mode="wait">
+          {state.delta !== null && (
+            <motion.span
+              key={state.delta + Math.random()}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="text-xs shrink-0 font-bold"
+              style={{ color: def.color, fontSize: "9px" }}
+            >
+              {def.fmtDelta(state.delta)}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </div>
+      <div
+        className="text-2xl font-bold tracking-tight"
+        style={{ color: state.flash ? def.color : "#fff", fontFamily: "'Courier New', monospace", transition: "color 0.2s" }}
+      >
+        {def.fmt(state.value)}
+      </div>
+      <div className="text-xs uppercase tracking-widest" style={{ color: "#ffffff33", fontSize: "9px" }}>
+        {def.label}
+      </div>
+    </div>
+  );
+}
+
+// ─── Event detail data ─────────────────────────────────────────────────────────
+
 const TAG_DETAILS = {
   IDENTITY: {
     system: "Drive ID · Identity Resolution Engine",
@@ -343,15 +453,29 @@ export default function PegasusDashboard() {
   const [feed, setFeed] = useState(BRAIN_FEED_INITIAL);
   const [feedFlash, setFeedFlash] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [kpis, setKpis] = useState(buildInitialKpis);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setFeed((prev) => {
-        const entry = randomFeedEntry();
-        return [entry, ...prev].slice(0, 40);
-      });
+      const entry = randomFeedEntry();
+      setFeed((prev) => [entry, ...prev].slice(0, 40));
       setFeedFlash(true);
       setTimeout(() => setFeedFlash(false), 120);
+
+      const def = KPI_DEFS.find((k) => k.tag === entry.tag);
+      if (def) {
+        const inc = def.inc();
+        setKpis((prev) => ({
+          ...prev,
+          [def.id]: { value: prev[def.id].value + inc, delta: inc, flash: true },
+        }));
+        setTimeout(() => {
+          setKpis((prev) => ({
+            ...prev,
+            [def.id]: { ...prev[def.id], flash: false, delta: null },
+          }));
+        }, 1400);
+      }
     }, 2600);
     return () => clearInterval(interval);
   }, []);
@@ -392,6 +516,18 @@ export default function PegasusDashboard() {
             </div>
 
             <div className="px-8 py-6 space-y-8">
+              {/* Live KPI bar */}
+              <section>
+                <div className="text-xs uppercase tracking-widest mb-3" style={{ color: "#ffffff22" }}>
+                  LIVE PLATFORM METRICS · ACCUMULATING FROM EVENT STREAM
+                </div>
+                <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
+                  {KPI_DEFS.map((def) => (
+                    <KpiCard key={def.id} def={def} state={kpis[def.id]} />
+                  ))}
+                </div>
+              </section>
+
               {/* Strategy headline */}
               <div
                 className="rounded-lg px-5 py-4"
